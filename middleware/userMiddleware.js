@@ -46,6 +46,29 @@ const authMiddleware = async (req, res, next) => {
       .json({ code: "SESSION_EXPIRED", message: "Invalid or expired token.", success: false });
   }
   try {
+    // An API key is a read-only token for one organisation. It must still be
+    // live (not revoked or expired), may only read, and can't be used to ask
+    // about another organisation.
+    if (decoded.api_key) {
+      const key = await mongoose.model("ApiKey").findOne({ jti: String(decoded.api_key) }).lean();
+      if (!key || key.revoked_at || new Date(key.expires_at).getTime() <= Date.now() || String(key.admin_id) !== String(decoded.userId)) {
+        return res.status(401).json({ code: "SESSION_EXPIRED", message: "This API key is revoked or expired.", success: false });
+      }
+      if (!["GET", "HEAD"].includes(req.method)) {
+        return res.status(403).json({ code: "API_KEY_READ_ONLY", message: "API keys can only read data.", success: false });
+      }
+      if (/^\/api\/v1\/api-keys(\/|\?|$)/.test(req.originalUrl)) {
+        return res.status(403).json({ code: "API_KEY_READ_ONLY", message: "API keys can't manage API keys.", success: false });
+      }
+      const asked = req.query?.organization_id || req.query?.org_id || req.query?.orgId || req.params?.organization_id || req.params?.org_id;
+      if (!asked) {
+        return res.status(400).json({ code: "ORG_REQUIRED", message: "Add organization_id to the request when using an API key.", success: false });
+      }
+      if (String(asked) !== String(decoded.api_org)) {
+        return res.status(403).json({ code: "FORBIDDEN", message: "This API key is for a different organisation.", success: false });
+      }
+      mongoose.model("ApiKey").updateOne({ jti: key.jti }, { $set: { last_used_at: new Date() } }).catch(() => {});
+    }
     let user;
     if (decoded.role === "client") {
       user = await ClientCollection.findOne({ _id: decoded.userId });
@@ -141,7 +164,7 @@ const authMiddleware = async (req, res, next) => {
         }
         // The device check is about the person; the backend's own calls
         // (made on their behalf, with their token) skip it.
-        if (!isInternal(req) && !device) {
+        if (!isInternal(req) && !device && !decoded.api_key) {
           return res.status(403).json({
             code: "IP_NOT_ALLOWED",
             message: "This device's IP address isn't approved for your account. Please sign in again.",

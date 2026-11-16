@@ -109,6 +109,22 @@ const CostAssignmentSchema = new Schema(
 );
 CostAssignmentSchema.index({ organization_id: 1, module: 1, record_id: 1 }, { unique: true });
 
+// ---- API keys ----------------------------------------------------------------
+const ApiKeySchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    jti: { type: String, required: true, unique: true },
+    hint: { type: String, default: "" },
+    expires_at: { type: Date, required: true },
+    revoked_at: { type: Date, default: null },
+    last_used_at: { type: Date, default: null },
+    created_by: { type: String, default: "" },
+  },
+  { timestamps: true }
+);
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -116,6 +132,7 @@ module.exports = {
   ApprovalRule: m("ApprovalRule", ApprovalRuleSchema),
   ApprovalRequest: m("ApprovalRequest", ApprovalRequestSchema),
   Retainer: m("Retainer", RetainerSchema),
+  ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
 };

@@ -5,6 +5,7 @@ const cf = require("../controllers/customFieldController");
 const ap = require("../controllers/approvalController");
 const rt = require("../controllers/retainerController");
 const cc = require("../controllers/costCentreController");
+const ak = require("../controllers/apiKeyController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -38,5 +39,9 @@ router.get("/cost-centres", authMiddleware, cc.list.bind(cc));
 router.post("/cost-centres", authMiddleware, cc.create.bind(cc));
 router.patch("/cost-centres/:id", authMiddleware, cc.update.bind(cc));
 router.delete("/cost-centres/:id", authMiddleware, cc.remove.bind(cc));
+
+router.get("/api-keys", authMiddleware, ak.list.bind(ak));
+router.post("/api-keys", authMiddleware, ak.create.bind(ak));
+router.delete("/api-keys/:id", authMiddleware, ak.revoke.bind(ak));
 
 module.exports = router;
