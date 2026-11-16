@@ -3,6 +3,7 @@ const billsController = require("../controllers/billsController");
 const authMiddleware = require("../middleware/userMiddleware");
 const periodLock = require("../helpers/periodLock");
 const { upload } = require("../helpers/multer");
+const approvalGate = require("../helpers/approvalGate");
 const router = express.Router();
 
 
@@ -25,7 +26,7 @@ router.post("/bills/update-status-void", authMiddleware, periodLock.guard("bill"
 // Mark a bill as draft
 router.post("/bills/update-status-draft", authMiddleware, periodLock.guard("bill"), billsController.updateBillStatusToDraft);
 // Change bill status from draft to another status
-router.post("/bills/update-status-from-draft", authMiddleware, periodLock.guard("bill"), billsController.updateBillStatusFromDraft);
+router.post("/bills/update-status-from-draft", authMiddleware, periodLock.guard("bill"), approvalGate.billOpen, billsController.updateBillStatusFromDraft);
 // Get summary of bills by vendor
 router.get("/bills/vendor-summary", authMiddleware, billsController.getVendorBillSummary);
 // Apply payment to a bill
