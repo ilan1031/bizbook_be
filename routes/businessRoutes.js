@@ -10,6 +10,7 @@ const wh = require("../controllers/webhookController");
 const st = require("../controllers/statementController");
 const cl = require("../controllers/creditLimitController");
 const pr = require("../controllers/payrollController");
+const ei = require("../controllers/eInvoiceController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -72,5 +73,8 @@ router.post("/payroll/runs", authMiddleware, pr.makeRun.bind(pr));
 router.get("/payroll/runs/:month", authMiddleware, pr.getRun.bind(pr));
 router.post("/payroll/runs/:month/finalize", authMiddleware, pr.finalize.bind(pr));
 router.delete("/payroll/runs/:month", authMiddleware, pr.removeRun.bind(pr));
+
+router.get("/einvoice/export", authMiddleware, ei.exportFile.bind(ei));
+router.get("/einvoice", authMiddleware, ei.list.bind(ei));
 
 module.exports = router;
