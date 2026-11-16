@@ -1,0 +1,33 @@
+const express = require("express");
+const authMiddleware = require("../middleware/userMiddleware");
+const periodLock = require("../helpers/periodLock");
+const cf = require("../controllers/customFieldController");
+const ap = require("../controllers/approvalController");
+const rt = require("../controllers/retainerController");
+const router = express.Router();
+
+// Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
+// "approvals" (view, create = ask, approve, edit = rules), "retainers" (view, create, edit, delete).
+router.get("/custom-fields/definitions", authMiddleware, cf.listDefs.bind(cf));
+router.post("/custom-fields/definitions", authMiddleware, cf.createDef.bind(cf));
+router.patch("/custom-fields/definitions/:id", authMiddleware, cf.updateDef.bind(cf));
+router.delete("/custom-fields/definitions/:id", authMiddleware, cf.removeDef.bind(cf));
+router.get("/custom-fields/values/:module/:record_id", authMiddleware, cf.getValues.bind(cf));
+router.put("/custom-fields/values/:module/:record_id", authMiddleware, cf.putValues.bind(cf));
+
+router.get("/approvals/rules", authMiddleware, ap.listRules.bind(ap));
+router.put("/approvals/rules/:module", authMiddleware, ap.saveRule.bind(ap));
+router.get("/approvals/check", authMiddleware, ap.check.bind(ap));
+router.get("/approvals", authMiddleware, ap.list.bind(ap));
+router.post("/approvals", authMiddleware, ap.request.bind(ap));
+router.post("/approvals/:id/decide", authMiddleware, ap.decide.bind(ap));
+router.delete("/approvals/:id", authMiddleware, ap.withdraw.bind(ap));
+
+router.get("/retainers", authMiddleware, rt.list.bind(rt));
+router.get("/retainers/:number", authMiddleware, rt.get.bind(rt));
+router.post("/retainers", authMiddleware, periodLock.guard("retainer"), rt.create.bind(rt));
+router.post("/retainers/:number/payments", authMiddleware, periodLock.guard("retainer"), rt.receive.bind(rt));
+router.post("/retainers/:number/apply", authMiddleware, periodLock.guard("retainer"), rt.apply.bind(rt));
+router.post("/retainers/:number/void", authMiddleware, rt.void.bind(rt));
+
+module.exports = router;

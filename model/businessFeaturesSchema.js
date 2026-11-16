@@ -1,0 +1,96 @@
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
+
+// ---- custom fields ---------------------------------------------------------
+const CustomFieldDefSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    module: { type: String, required: true },
+    key: { type: String, required: true },
+    label: { type: String, required: true },
+    type: { type: String, enum: ["text", "number", "date", "dropdown", "checkbox"], required: true },
+    options: { type: [String], default: [] },
+    required: { type: Boolean, default: false },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+CustomFieldDefSchema.index({ organization_id: 1, module: 1, key: 1 }, { unique: true });
+
+const CustomFieldValueSchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    module: { type: String, required: true },
+    record_id: { type: String, required: true },
+    values: { type: Schema.Types.Mixed, default: {} },
+  },
+  { timestamps: true, minimize: false }
+);
+CustomFieldValueSchema.index({ organization_id: 1, module: 1, record_id: 1 }, { unique: true });
+
+// ---- approvals -------------------------------------------------------------
+const ApprovalRuleSchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    module: { type: String, required: true },
+    enabled: { type: Boolean, default: true },
+    min_amount: { type: Number, default: 0 },
+    approver_ids: { type: [String], default: [] },
+    allow_self_approval: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+ApprovalRuleSchema.index({ organization_id: 1, module: 1 }, { unique: true });
+
+const ApprovalRequestSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    module: { type: String, required: true },
+    record_id: { type: String, required: true },
+    record_label: { type: String, default: "" },
+    amount: { type: Number, default: 0 },
+    status: { type: String, enum: ["pending", "approved", "rejected", "cancelled"], default: "pending" },
+    note: { type: String, default: "" },
+    requested_by: { type: String, required: true },
+    requested_by_name: { type: String, default: "" },
+    decided_by: { type: String, default: "" },
+    decided_by_name: { type: String, default: "" },
+    decided_at: { type: Date, default: null },
+    comment: { type: String, default: "" },
+  },
+  { timestamps: true }
+);
+
+// ---- retainer invoices -----------------------------------------------------
+const RetainerSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    retainer_number: { type: String, required: true },
+    customer_id: { type: String, required: true },
+    customer_name: { type: String, default: "" },
+    date: { type: Date, required: true },
+    description: { type: String, default: "" },
+    amount: { type: Number, required: true },
+    // Money actually received so far, and how much of it is used on invoices.
+    received: { type: Number, default: 0 },
+    applied: { type: Number, default: 0 },
+    status: { type: String, enum: ["draft", "sent", "partially paid", "paid", "applied", "void"], default: "draft" },
+    payments: [{ amount: Number, date: Date, account_id: String, account_name: String, reference: String, journal_id: String }],
+    applications: [{ invoice_id: String, invoice_number: String, amount: Number, date: Date, journal_id: String }],
+  },
+  { timestamps: true }
+);
+RetainerSchema.index({ organization_id: 1, retainer_number: 1 }, { unique: true });
+
+const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
+module.exports = {
+  CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
+  CustomFieldValue: m("CustomFieldValue", CustomFieldValueSchema),
+  ApprovalRule: m("ApprovalRule", ApprovalRuleSchema),
+  ApprovalRequest: m("ApprovalRequest", ApprovalRequestSchema),
+  Retainer: m("Retainer", RetainerSchema),
+};

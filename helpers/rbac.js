@@ -66,6 +66,9 @@ const PAGES = [
   { key: "cheques", label: "Cheques (post-dated)", group: "General", routes: ["/banking/cheques"], actions: ["view", "create", "edit", "delete"] },
   { key: "lateInterest", label: "Late Payment Interest", group: "Reports", routes: ["/reports/lateinterest"], actions: VIEW_ONLY },
   { key: "ewayBills", label: "E-way Bills", group: "Sales", routes: ["/sales/ewaybills"], actions: ["view", "edit"] },
+  { key: "customFields", label: "Custom Fields", group: "General", routes: ["/settings/customfields"], actions: ["view", "create", "edit", "delete", "fill"] },
+  { key: "approvals", label: "Approvals", group: "General", routes: ["/approvals"], actions: ["view", "create", "approve", "edit"] },
+  { key: "retainers", label: "Retainer Invoices", group: "Sales", routes: ["/sales/retainers"], actions: ["view", "create", "edit", "delete"] },
   { key: "budgets", label: "Budgets", group: "Accountant", routes: ["/accountant/budgets"] },
   { key: "exchangeRates", label: "Exchange Rates", group: "Accountant", routes: ["/accountant/exchangerates"], actions: ["view", "create", "delete"] },
   { key: "receipts", label: "Receipt Capture", group: "Purchase", routes: ["/purchase/receipts"], actions: ["view", "create", "edit", "delete"] },
@@ -247,6 +250,16 @@ const API_RULES = [
   { re: /^\/api\/v1\/cheques(\/|$)/, pages: ["cheques"] },
   { re: /^\/api\/v1\/receivables\/late-interest$/, pages: ["lateInterest"], action: "view" },
   { re: /^\/api\/v1\/eway-bills(\/|$)/, pages: ["ewayBills"] },
+  { re: /^\/api\/v1\/custom-fields\/values\//, pages: ["customFields"], methods: ["PUT"], action: "fill" },
+  { re: /^\/api\/v1\/custom-fields\/values\//, pages: ["customFields"], action: "view" },
+  { re: /^\/api\/v1\/custom-fields(\/|$)/, pages: ["customFields"] },
+  { re: /^\/api\/v1\/approvals\/[^/]+\/decide$/, pages: ["approvals"], action: "approve" },
+  { re: /^\/api\/v1\/approvals\/rules(\/|$)/, pages: ["approvals"], methods: ["PUT"], action: "edit" },
+  { re: /^\/api\/v1\/approvals\/[^/]+$/, methods: ["DELETE"], pages: ["approvals"], action: "create" },
+  { re: /^\/api\/v1\/approvals(\/|$)/, pages: ["approvals"] },
+  { re: /^\/api\/v1\/retainers\/[^/]+\/(payments|apply)$/, pages: ["retainers"], action: "edit" },
+  { re: /^\/api\/v1\/retainers\/[^/]+\/void$/, pages: ["retainers"], action: "delete" },
+  { re: /^\/api\/v1\/retainers(\/|$)/, pages: ["retainers"] },
   { re: /^\/api\/v1\/reminders(\/|$)/, pages: ["paymentReminders"] },
   { re: /^\/api\/v1\/payment-links(\/|$)/, pages: ["paymentLinks"] },
   { re: /^\/api\/v1\/wealth\/company\/forecast(-items)?(\/|$)/, pages: ["cashForecast"] },
@@ -319,7 +332,7 @@ const cleanPath = (rawPath) => rawPath.split("?")[0].replace(/\/+$/, "") || "/";
 // { page: "invoices", action: "create" } - used for the create limits.
 const classifyRequest = (method, rawPath) => {
   const path = cleanPath(rawPath);
-  const rule = API_RULES.find((r) => r.re.test(path));
+  const rule = API_RULES.find((r) => r.re.test(path) && (!r.methods || r.methods.includes(method)));
   if (!rule || !rule.pages || rule.anyAction) return null;
   return { page: rule.pages[0], action: rule.action || actionFor(method, path) };
 };
@@ -333,7 +346,7 @@ const checkApiAccess = (user, method, rawPath) => {
     const label = PAGES.find((p) => p.key === gate.feature)?.label || gate.feature;
     return `${label} isn't switched on for your account`;
   }
-  const rule = API_RULES.find((r) => r.re.test(path));
+  const rule = API_RULES.find((r) => r.re.test(path) && (!r.methods || r.methods.includes(method)));
   if (!rule) return "This action isn't available to your account";
   if (rule.open) return null;
   if (rule.shared) return hasAnyPage(user) ? null : "No pages have been assigned to your account";
