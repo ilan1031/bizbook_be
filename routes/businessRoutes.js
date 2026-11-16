@@ -9,6 +9,7 @@ const ak = require("../controllers/apiKeyController");
 const wh = require("../controllers/webhookController");
 const st = require("../controllers/statementController");
 const cl = require("../controllers/creditLimitController");
+const pr = require("../controllers/payrollController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -61,5 +62,15 @@ router.get("/statements/vendor/:vendor_id", authMiddleware, st.vendor.bind(st));
 router.get("/credit-limits/check", authMiddleware, cl.check.bind(cl));
 router.get("/credit-limits", authMiddleware, cl.list.bind(cl));
 router.put("/credit-limits/:customer_id", authMiddleware, cl.set.bind(cl));
+
+router.get("/payroll/staff", authMiddleware, pr.listStaff.bind(pr));
+router.post("/payroll/staff", authMiddleware, pr.createStaff.bind(pr));
+router.patch("/payroll/staff/:id", authMiddleware, pr.updateStaff.bind(pr));
+router.delete("/payroll/staff/:id", authMiddleware, pr.removeStaff.bind(pr));
+router.get("/payroll/runs", authMiddleware, pr.listRuns.bind(pr));
+router.post("/payroll/runs", authMiddleware, pr.makeRun.bind(pr));
+router.get("/payroll/runs/:month", authMiddleware, pr.getRun.bind(pr));
+router.post("/payroll/runs/:month/finalize", authMiddleware, pr.finalize.bind(pr));
+router.delete("/payroll/runs/:month", authMiddleware, pr.removeRun.bind(pr));
 
 module.exports = router;

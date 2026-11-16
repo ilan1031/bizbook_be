@@ -179,6 +179,41 @@ const AutoReminderSchema = new Schema(
   { timestamps: true }
 );
 
+// ---- payroll -----------------------------------------------------------------
+const PayrollStaffSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    designation: { type: String, default: "" },
+    pan: { type: String, default: "" },
+    uan: { type: String, default: "" },
+    basic: { type: Number, required: true },
+    hra: { type: Number, default: 0 },
+    other_allowances: { type: Number, default: 0 },
+    pf_enabled: { type: Boolean, default: true },
+    esi_enabled: { type: Boolean, default: false },
+    professional_tax: { type: Number, default: 0 },
+    tds: { type: Number, default: 0 },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+const PayrollRunSchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    month: { type: String, required: true },
+    status: { type: String, enum: ["draft", "finalized"], default: "draft" },
+    lines: { type: [Schema.Types.Mixed], default: [] },
+    totals: { type: Schema.Types.Mixed, default: {} },
+    finalized_at: { type: Date, default: null },
+    finalized_by: { type: String, default: "" },
+  },
+  { timestamps: true, minimize: false }
+);
+PayrollRunSchema.index({ organization_id: 1, month: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -190,6 +225,8 @@ module.exports = {
   WebhookDelivery: m("WebhookDelivery", WebhookDeliverySchema),
   CreditLimit: m("CreditLimit", CreditLimitSchema),
   AutoReminder: m("AutoReminder", AutoReminderSchema),
+  PayrollStaff: m("PayrollStaff", PayrollStaffSchema),
+  PayrollRun: m("PayrollRun", PayrollRunSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),

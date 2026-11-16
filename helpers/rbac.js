@@ -130,7 +130,7 @@ const PAGES = [
   // Team members never have this (helpers/teamAccess.js). Limit: per org.
   { key: "teamUsers", label: "Team users", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
   { key: "documents", label: "Documents", group: "Other", routes: ["/documents"], planned: true },
-  { key: "payroll", label: "Payroll", group: "Other", routes: ["/payroll"], planned: true },
+  { key: "payroll", label: "Payroll", group: "Other", routes: ["/payroll"], actions: ["view", "create", "edit", "delete", "approve"] },
   { key: "configure", label: "Configure Features", group: "Other", routes: ["/configure"], planned: true },
 ].map((p) => ({ actions: ACTIONS, ...p }));
 
@@ -269,6 +269,8 @@ const API_RULES = [
   { re: /^\/api\/v1\/webhooks(\/|$)/, pages: ["webhooks"] },
   { re: /^\/api\/v1\/statements(\/|$)/, pages: ["statements"] },
   { re: /^\/api\/v1\/credit-limits(\/|$)/, pages: ["creditLimits"] },
+  { re: /^\/api\/v1\/payroll\/runs\/[^/]+\/finalize$/, pages: ["payroll"], action: "approve" },
+  { re: /^\/api\/v1\/payroll(\/|$)/, pages: ["payroll"] },
   { re: /^\/api\/v1\/cost-centres\/assign$/, pages: ["costCentres"], action: "edit" },
   { re: /^\/api\/v1\/cost-centres(\/|$)/, pages: ["costCentres"] },
   { re: /^\/api\/v1\/reminders(\/|$)/, pages: ["paymentReminders"] },
