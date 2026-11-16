@@ -148,7 +148,7 @@ test("a user with only Customers sees customers but no invoices, and only in the
   userId = String((await mongoose.model("user").findOne({ email: USER.email }).lean())._id);
   const a = await asSa("patch", `/api/v1/admin/users/${userId}`, {
     status: "active",
-    permissions: { customers: ["view", "create"], globalSearch: ["view"], notifications: ["view"] },
+    permissions: { customers: ["view", "create"], globalSearch: ["view"], notifications: ["view"], orgProfile: ["view", "edit"], profile: ["edit_company_name", "edit_mobile", "edit_country", "edit_state", "edit_photo", "change_password"] },
   });
   assert.equal(a.status, 200, a.text);
   const l = await login({ email: USER.email, password: USER.password }, USER_IP);
@@ -420,7 +420,7 @@ test("templates: defaults, saving needs the Templates permission, and input is c
   assert.match(denied.body.message, /Templates/);
 
   await asSa("patch", `/api/v1/admin/users/${userId}`, {
-    permissions: { customers: ["view", "create"], templates: ["view", "edit"] },
+    permissions: { customers: ["view", "create"], templates: ["view", "edit"], orgProfile: ["view", "edit"] },
   });
   const bad = await asUser("put", `/api/v1/org/templates/invoice?organization_id=${userOrg}`, { logo: "javascript:alert(1)" });
   assert.equal(bad.status, 400);

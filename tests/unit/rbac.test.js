@@ -97,7 +97,7 @@ test("every catalog page has a key, label, group, routes and valid actions", () 
     assert.ok(!keys.has(p.key), `duplicate key ${p.key}`);
     keys.add(p.key);
     assert.ok(Array.isArray(p.routes) && (p.routes.length || p.apiOnly));
-    assert.ok(p.actions.every((a) => ["view", "create", "edit", "delete", "convert"].includes(a)));
+    assert.ok(p.actions.every((a) => p.fieldLevel || ["view", "create", "edit", "delete", "convert"].includes(a)));
   }
 });
 

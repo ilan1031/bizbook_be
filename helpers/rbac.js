@@ -14,6 +14,16 @@ const WITH_CONVERT = [...ACTIONS, "convert"];
 const ALL_ACTIONS = WITH_CONVERT;
 
 // `routes` are frontend path prefixes (matched on whole path segments).
+// Profile fields a user can be allowed to change (see /user/profile).
+const PROFILE_FIELDS = [
+  { key: "edit_company_name", label: "Company name", field: "company_name" },
+  { key: "edit_mobile", label: "Mobile number", field: "mobile" },
+  { key: "edit_country", label: "Country", field: "country" },
+  { key: "edit_state", label: "State", field: "state" },
+  { key: "edit_photo", label: "Profile photo", field: "profile_image" },
+  { key: "change_password", label: "Password", field: "password" },
+];
+
 const PAGES = [
   { key: "home", label: "Dashboard", group: "General", routes: ["/home"], actions: VIEW_ONLY },
   { key: "items", label: "Items", group: "General", routes: ["/items", "/item"] },
@@ -84,6 +94,20 @@ const PAGES = [
   // that user's customers can't use the portal either.
   { key: "customerPortal", label: "Customer Portal", group: "Features", routes: [], apiOnly: true, actions: ["view", "create"] },
   { key: "templates", label: "Invoice & Quote Templates", group: "Features", routes: ["/settings/templates"], actions: ["view", "edit"] },
+  // Organisation details (business name, GSTIN, address, contact, logo) and what the
+  // "Apply to all documents" choice on a preview changes. Per-document changes need "templates".
+  { key: "orgProfile", label: "Organisation Details", group: "Features", routes: ["/settings/organisation"], actions: ["view", "edit"] },
+  // The signed-in user's own profile, field by field. Each action lets them change that one field.
+  {
+    key: "profile",
+    label: "My Profile: fields they may change",
+    group: "Features",
+    routes: [],
+    apiOnly: true,
+    fieldLevel: true,
+    fields: PROFILE_FIELDS,
+    actions: PROFILE_FIELDS.map((f) => f.key),
+  },
   { key: "quickCreate", label: "Quick Create (+) menu", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
   { key: "globalSearch", label: "Global Search", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
   { key: "notifications", label: "Notifications", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
@@ -114,6 +138,9 @@ const SHARED_ROUTES = ["/common"];
 // matching one of these also needs that feature (and action).
 const FEATURE_RULES = [
   { re: /^\/api\/v1\/user\/search$/, feature: "globalSearch", action: "view" },
+  // Organisation details and logo; per-document details use "templates" (below).
+  { re: /^\/api\/v1\/organization\/[^/]+$/, methods: ["PUT"], feature: "orgProfile", action: "edit" },
+  { re: /^\/api\/v1\/user\/change-password$/, feature: "profile", action: "change_password" },
   { re: /^\/api\/v1\/user\/notifications$/, feature: "notifications", action: "view" },
   { re: /^\/api\/v1\/(sales|purchase|common)\/export$/, feature: "exportData", action: "view" },
   { re: /^\/api\/v1\/org\/(templates|doc-overrides)(\/|$)/, methods: ["PUT", "POST", "PATCH", "DELETE"], feature: "templates", action: "edit" },
@@ -267,6 +294,9 @@ const actionFor = (method, path) => {
   return "create";
 };
 
+// Whether a user may do an action on a page (superadmin may do everything).
+const canDo = (user, page, action) => Boolean(user && (user.role === "superadmin" || hasAction(user, page, action)));
+
 const userPerms = (user) => (user && user.permissions) || {};
 const hasAction = (user, page, action) =>
   Array.isArray(userPerms(user)[page]) && userPerms(user)[page].includes(action);
@@ -340,6 +370,8 @@ module.exports = {
   ALWAYS_ALLOWED_ROUTES,
   SHARED_ROUTES,
   actionFor,
+  PROFILE_FIELDS,
+  canDo,
   classifyRequest,
   checkApiAccess,
   sanitizePermissions,

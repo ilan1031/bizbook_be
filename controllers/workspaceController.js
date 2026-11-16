@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const ST_CODES = require("../helpers/statusCodeHelpers");
+const rbac = require("../helpers/rbac");
 const stockHelper = require("../helpers/stockHelper");
 const Contact = require("../model/contactModel");
 const Item = require("../model/Item");
@@ -435,8 +436,24 @@ class WorkspaceController {
         if (taken) return res.status(ST_CODES.BAD_REQUEST).json({ message: "This mobile number is already registered to another account" });
         update.mobile = mobile;
       }
+      // Which profile fields this user may change is the superadmin's call, field by
+      // field. A field sent unchanged (the form sends them all) needs no permission.
+      const who = res.locals.actor_id || res.user._id;
+      const current = (await UsersCollection.findById(who).lean()) || {};
+      const denied = [];
+      for (const f of rbac.PROFILE_FIELDS) {
+        if (update[f.field] === undefined) continue;
+        if (String(update[f.field]) === String(current[f.field] ?? "")) {
+          delete update[f.field];
+          continue;
+        }
+        if (!rbac.canDo(res.user, "profile", f.key)) denied.push(f.label);
+      }
+      if (denied.length) {
+        return res.status(ST_CODES.FORBIDDEN).json({ message: `You can't change your ${denied.join(", ")}. Ask your administrator to allow it.`, fields: denied });
+      }
       if (!Object.keys(update).length) return res.status(ST_CODES.BAD_REQUEST).json({ message: "Nothing to update" });
-      await UsersCollection.updateOne({ _id: res.locals.actor_id || res.user._id }, { $set: update });
+      await UsersCollection.updateOne({ _id: who }, { $set: update });
       return res.status(ST_CODES.OK).json({ message: "Profile updated" });
     } catch (error) {
       console.error("workspace updateProfile error:", error);
