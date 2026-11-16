@@ -56,8 +56,8 @@ const PAGES = [
   { key: "batchTracking", label: "Batch & Serial Tracking", group: "Inventory", routes: ["/inventory/batches"], actions: ["view", "create", "edit", "delete"] },
   { key: "inventoryAdjustments", label: "Inventory Adjustments", group: "Inventory", routes: ["/inventory/adjustments"] },
 
-  { key: "timesheets", label: "Timesheets", group: "Time Tracking", routes: ["/time/timesheets"], planned: true },
-  { key: "projects", label: "Projects", group: "Time Tracking", routes: ["/time/projects"], planned: true },
+  { key: "timesheets", label: "Timesheets", group: "Time Tracking", routes: ["/time/timesheets"], actions: ["view", "create", "edit", "delete"] },
+  { key: "projects", label: "Projects", group: "Time Tracking", routes: ["/time/projects"], actions: ["view", "create", "edit", "delete", "approve"] },
 
   { key: "chartOfAccounts", label: "Chart of Accounts", group: "Accountant", routes: ["/accountant/chartOfAccounts"] },
   { key: "fixedAssets", label: "Fixed Assets", group: "Accountant", routes: ["/accountant/fixedassets"] },
@@ -272,6 +272,9 @@ const API_RULES = [
   { re: /^\/api\/v1\/statements(\/|$)/, pages: ["statements"] },
   { re: /^\/api\/v1\/credit-limits(\/|$)/, pages: ["creditLimits"] },
   { re: /^\/api\/v1\/einvoice(\/|$)/, pages: ["eInvoice"], action: "view" },
+  { re: /^\/api\/v1\/time\/entries(\/|$)/, pages: ["timesheets"] },
+  { re: /^\/api\/v1\/time\/bill$/, pages: ["projects"], action: "approve" },
+  { re: /^\/api\/v1\/time\/projects(\/|$)/, pages: ["projects"] },
   { re: /^\/api\/v1\/consolidated(\/|$)/, pages: ["consolidated"], action: "view" },
   { re: /^\/api\/v1\/payroll\/runs\/[^/]+\/finalize$/, pages: ["payroll"], action: "approve" },
   { re: /^\/api\/v1\/payroll(\/|$)/, pages: ["payroll"] },

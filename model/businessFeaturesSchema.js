@@ -214,6 +214,40 @@ const PayrollRunSchema = new Schema(
 );
 PayrollRunSchema.index({ organization_id: 1, month: 1 }, { unique: true });
 
+// ---- projects and time ---------------------------------------------------------
+const ProjectSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    customer_id: { type: String, default: "" },
+    customer_name: { type: String, default: "" },
+    billing: { type: String, enum: ["hourly", "fixed"], default: "hourly" },
+    hourly_rate: { type: Number, default: 0 },
+    fixed_fee: { type: Number, default: 0 },
+    budget_hours: { type: Number, default: 0 },
+    status: { type: String, enum: ["active", "completed", "archived"], default: "active" },
+  },
+  { timestamps: true }
+);
+ProjectSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+const TimeEntrySchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    project_id: { type: String, required: true, index: true },
+    date: { type: String, required: true },
+    hours: { type: Number, required: true },
+    note: { type: String, default: "" },
+    billable: { type: Boolean, default: true },
+    logged_by: { type: String, default: "" },
+    logged_by_name: { type: String, default: "" },
+    billed_invoice: { type: String, default: "" },
+    billed_at: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -227,6 +261,8 @@ module.exports = {
   AutoReminder: m("AutoReminder", AutoReminderSchema),
   PayrollStaff: m("PayrollStaff", PayrollStaffSchema),
   PayrollRun: m("PayrollRun", PayrollRunSchema),
+  Project: m("Project", ProjectSchema),
+  TimeEntry: m("TimeEntry", TimeEntrySchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),

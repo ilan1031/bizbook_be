@@ -103,7 +103,7 @@ test("every catalog page has a key, label, group, routes and valid actions", () 
 
 test("unbuilt modules are kept for API rules but not offered", () => {
   const offered = new Set(CATALOG.map((p) => p.key));
-  for (const key of ["timesheets", "projects", "documents", "configure"]) {
+  for (const key of ["documents", "configure"]) {
     assert.ok(PAGES.some((p) => p.key === key), key + " still known");
     assert.ok(!offered.has(key), key + " not offered");
   }

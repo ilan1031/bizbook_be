@@ -12,6 +12,7 @@ const cl = require("../controllers/creditLimitController");
 const pr = require("../controllers/payrollController");
 const ei = require("../controllers/eInvoiceController");
 const co = require("../controllers/consolidatedController");
+const tm = require("../controllers/timeController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -79,5 +80,15 @@ router.get("/einvoice/export", authMiddleware, ei.exportFile.bind(ei));
 router.get("/einvoice", authMiddleware, ei.list.bind(ei));
 
 router.get("/consolidated/summary", authMiddleware, co.summary.bind(co));
+
+router.get("/time/projects", authMiddleware, tm.listProjects.bind(tm));
+router.post("/time/projects", authMiddleware, tm.createProject.bind(tm));
+router.patch("/time/projects/:id", authMiddleware, tm.updateProject.bind(tm));
+router.delete("/time/projects/:id", authMiddleware, tm.removeProject.bind(tm));
+router.get("/time/entries", authMiddleware, tm.listEntries.bind(tm));
+router.post("/time/entries", authMiddleware, tm.logTime.bind(tm));
+router.patch("/time/entries/:id", authMiddleware, tm.editTime.bind(tm));
+router.delete("/time/entries/:id", authMiddleware, tm.removeTime.bind(tm));
+router.post("/time/bill", authMiddleware, tm.markBilled.bind(tm));
 
 module.exports = router;
