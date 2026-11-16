@@ -165,6 +165,20 @@ const CreditLimitSchema = new Schema(
 );
 CreditLimitSchema.index({ organization_id: 1, customer_id: 1 }, { unique: true });
 
+// ---- automatic payment reminders -----------------------------------------------
+const AutoReminderSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, unique: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    enabled: { type: Boolean, default: false },
+    // Days from the due date: -3 is three days before, 7 is a week late.
+    days: { type: [Number], default: [1, 7, 14] },
+    last_run_at: { type: Date, default: null },
+    last_run_sent: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -175,6 +189,7 @@ module.exports = {
   WebhookEndpoint: m("WebhookEndpoint", WebhookEndpointSchema),
   WebhookDelivery: m("WebhookDelivery", WebhookDeliverySchema),
   CreditLimit: m("CreditLimit", CreditLimitSchema),
+  AutoReminder: m("AutoReminder", AutoReminderSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),

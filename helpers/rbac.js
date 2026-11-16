@@ -81,7 +81,7 @@ const PAGES = [
   { key: "cashForecast", label: "Cash Forecast", group: "Wealth", routes: ["/wealth/forecast"], actions: ["view", "create", "delete"] },
   { key: "personalWealth", label: "Personal Wealth", group: "Wealth", routes: ["/wealth/personal"], actions: ["view", "create", "edit", "delete"] },
   { key: "paymentLinks", label: "Payment Links", group: "Sales", routes: ["/sales/paymentlinks"], actions: ["view", "create", "delete"] },
-  { key: "paymentReminders", label: "Payment Reminders", group: "Sales", routes: ["/sales/reminders"], actions: ["view", "create"] },
+  { key: "paymentReminders", label: "Payment Reminders", group: "Sales", routes: ["/sales/reminders"], actions: ["view", "create", "edit"] },
   { key: "periodLock", label: "Period Locking", group: "Accountant", routes: ["/accountant/periodlock"], actions: ["view", "edit"] },
   { key: "journalEntries",label: "Journal Entries", group: "Accountant", routes: ["/accountant/journals"] },
 

@@ -12,6 +12,7 @@ const ReminderLogSchema = new mongoose.Schema(
     days_past_due: { type: Number, default: 0 },
     balance: { type: Number, default: 0 },
     ok: { type: Boolean, default: false },
+    auto: { type: Boolean, default: false },
     error: { type: String, default: "" },
     sent_at: { type: Date, default: Date.now },
   },

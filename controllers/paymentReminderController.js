@@ -142,4 +142,7 @@ class PaymentReminderController {
   }
 }
 
-module.exports = new PaymentReminderController();
+const controller = new PaymentReminderController();
+// Shared with the automatic reminders (helpers/autoReminders.js).
+controller.internals = { openInvoices, message, COOLDOWN_MS };
+module.exports = controller;
