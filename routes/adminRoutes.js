@@ -17,6 +17,12 @@ const requireSuperadmin = (req, res, next) => {
 
 router.use("/admin", authMiddleware, requireSuperadmin);
 
+// Every account's data, for the superadmin only (never shown to the owners).
+const Accounts = require("../controllers/adminAccountsController");
+router.get("/admin/accounts", Accounts.list.bind(Accounts));
+router.get("/admin/accounts/:userId", Accounts.detail.bind(Accounts));
+router.get("/admin/access-log", Accounts.accessLog.bind(Accounts));
+
 // List users (optional ?status=pending|active|inactive)
 router.get("/admin/users", AdminController.listUsers);
 // Update a user's status, permissions and/or IP limit

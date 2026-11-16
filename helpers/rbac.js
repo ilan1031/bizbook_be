@@ -62,6 +62,7 @@ const PAGES = [
   { key: "chartOfAccounts", label: "Chart of Accounts", group: "Accountant", routes: ["/accountant/chartOfAccounts"] },
   { key: "fixedAssets", label: "Fixed Assets", group: "Accountant", routes: ["/accountant/fixedassets"] },
   // Closing a period: entries dated on or before the lock date can't change.
+  { key: "auditTrail", label: "Audit Trail", group: "Accountant", routes: ["/accountant/audittrail"], actions: VIEW_ONLY },
   { key: "budgets", label: "Budgets", group: "Accountant", routes: ["/accountant/budgets"] },
   { key: "exchangeRates", label: "Exchange Rates", group: "Accountant", routes: ["/accountant/exchangerates"], actions: ["view", "create", "delete"] },
   { key: "receipts", label: "Receipt Capture", group: "Purchase", routes: ["/purchase/receipts"], actions: ["view", "create", "edit", "delete"] },
@@ -83,6 +84,7 @@ const PAGES = [
   { key: "dayBook", label: "Day Book", group: "Reports", routes: ["/reports/daybook"], actions: VIEW_ONLY },
   { key: "cashFlow", label: "Cash Flow", group: "Reports", routes: ["/reports/cashflow"], actions: VIEW_ONLY },
   { key: "gstSummary", label: "GST Summary", group: "Reports", routes: ["/reports/gstsummary"], actions: VIEW_ONLY },
+  { key: "gstReturns", label: "GST Returns (GSTR-1, GSTR-3B)", group: "Reports", routes: ["/reports/gstreturns"], actions: VIEW_ONLY },
   { key: "inventoryValuation", label: "Inventory Valuation", group: "Reports", routes: ["/reports/inventoryvaluation"], actions: VIEW_ONLY },
 
   // Features: switched on per user like pages. apiOnly ones have no screen
@@ -227,6 +229,7 @@ const API_RULES = [
   { re: /^\/api\/v1\/reports\/day-book$/, pages: ["dayBook"], action: "view" },
   { re: /^\/api\/v1\/reports\/cash-flow$/, pages: ["cashFlow"], action: "view" },
   { re: /^\/api\/v1\/reports\/gst-summary$/, pages: ["gstSummary"], action: "view" },
+  { re: /^\/api\/v1\/reports\/(gstr1|gstr3b)$/, pages: ["gstReturns"], action: "view" },
   // Bank statements: view reads, create imports, edit matches, delete removes.
   { re: /^\/api\/v1\/banking(\/|$)/, pages: ["banking"] },
   // Fixed assets: posting depreciation changes the books (edit); disposing of
@@ -237,6 +240,7 @@ const API_RULES = [
   { re: /^\/api\/v1\/period-lock$/, pages: ["periodLock"] },
   { re: /^\/api\/v1\/reports\/budget-vs-actual$/, pages: ["budgets"], action: "view" },
   { re: /^\/api\/v1\/budgets(\/|$)/, pages: ["budgets"] },
+  { re: /^\/api\/v1\/audit-trail(\/|$)/, pages: ["auditTrail"] },
   { re: /^\/api\/v1\/reminders(\/|$)/, pages: ["paymentReminders"] },
   { re: /^\/api\/v1\/payment-links(\/|$)/, pages: ["paymentLinks"] },
   { re: /^\/api\/v1\/wealth\/company\/forecast(-items)?(\/|$)/, pages: ["cashForecast"] },

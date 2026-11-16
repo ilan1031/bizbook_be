@@ -184,12 +184,35 @@ const authMiddleware = async (req, res, next) => {
         }
       }
 
+      // Superadmin "view as": read-only access to any organisation, as its owner
+      // sees it, without the owner knowing. Only a superadmin's own token counts;
+      // anyone else sending the header is simply ignored. Nothing is written for the
+      // owner (GET only); the access is recorded in a log only the superadmin can read.
+      let viewing = null;
+      const viewOrg = String(req.headers["x-view-as-org"] || "").trim();
+      if (viewOrg && decoded.role !== "client" && user.role === "superadmin") {
+        if (!/^\d+$/.test(viewOrg)) return res.status(400).json({ message: "Invalid organization id.", success: false });
+        if (!["GET", "HEAD"].includes(req.method)) {
+          return res.status(403).json({ code: "VIEW_ONLY", message: "You are viewing another account: it is read-only.", success: false });
+        }
+        const asked = req.query?.organization_id || req.query?.org_id || req.params?.organization_id || req.params?.org_id;
+        if (asked && String(asked) !== viewOrg) {
+          return res.status(403).json({ code: "VIEW_ONLY", message: "View-only mode is limited to the organisation you opened.", success: false });
+        }
+        const org = await OrgCollection.findOne({ organization_id: viewOrg }).lean();
+        if (!org) return res.status(404).json({ message: "Organization not found.", success: false });
+        const owner = await usersCollection.findById(org.admin_id);
+        if (!owner) return res.status(404).json({ message: "The owner of this organisation was not found.", success: false });
+        viewing = { org, owner };
+        require("../controllers/adminAccountsController").noteAccess(user, owner, org, req);
+      }
+
       // Tenant isolation: if this request references an organization
       // (query, body, or route param), make sure it actually belongs to
       // the authenticated user before letting the request through.
       // Without this, any logged-in user could read/write any other
       // company's data just by changing organization_id/org_id.
-      if (decoded.role !== "client" && !member) {
+      if (decoded.role !== "client" && !member && !viewing) {
         const orgId =
           req.query?.organization_id ||
           req.query?.org_id ||
@@ -223,7 +246,8 @@ const authMiddleware = async (req, res, next) => {
       // A team member's requests run as the organisation admin (the books are
       // the admin's, and every query is scoped to the organisation). actor_id
       // is the person who is actually signed in.
-      res.locals.user_id = acting ? String(acting._id) : decoded.userId;
+      res.locals.user_id = viewing ? String(viewing.owner._id) : acting ? String(acting._id) : decoded.userId;
+      res.locals.viewing_as = viewing ? { organization_id: String(viewing.org.organization_id), owner_id: String(viewing.owner._id) } : null;
       res.locals.actor_id = String(user._id);
       // Who acted, for a record's audit (created_by_actor_*): the member's
       // name, or the signed-in account's email.
@@ -231,7 +255,7 @@ const authMiddleware = async (req, res, next) => {
       res.locals.member = member;
       res.locals.role = decoded.role;
       res.locals.is_superadmin = user.role === "superadmin";
-      res.user = acting || user;
+      res.user = viewing ? viewing.owner : acting || user;
       next();
     } else {
       return res.status(401).json({

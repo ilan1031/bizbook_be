@@ -154,6 +154,7 @@ const exchangeRateRoutes = require("./routes/exchangeRateRoutes");
 const paymentLinkRoutes = require("./routes/paymentLinkRoutes");
 const receiptRoutes = require("./routes/receiptRoutes");
 const wealthRoutes = require("./routes/wealthRoutes");
+const auditTrailRoutes = require("./routes/auditTrailRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const teamRoutes = require("./routes/teamRoutes");
@@ -210,7 +211,7 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Device-Id"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Device-Id", "X-View-As-Org"],
   })
 );
 
@@ -319,6 +320,8 @@ app.use(
 // Assign routes COMMON BEO
 // Every field of every JSON body is checked against helpers/fieldRules.js (GSTIN, PAN, email, phone, names, ...).
 app.use("/api/v1", require("./middleware/fieldValidation"));
+// Every successful change is written to the organisation's audit trail (helpers/auditTrail.js).
+app.use("/api/v1", require("./helpers/auditTrail").middleware);
 app.use("/api/v1", userRoutes);
 app.use("/api/v1", orgRoutes);
 app.use("/api/v1", itemRoutes);
@@ -377,6 +380,7 @@ app.use("/api/v1", exchangeRateRoutes);
 app.use("/api/v1", paymentLinkRoutes);
 app.use("/api/v1", receiptRoutes);
 app.use("/api/v1", wealthRoutes);
+app.use("/api/v1", auditTrailRoutes);
 app.use("/api/v1", creditDocumentRoutes);
 app.use("/api/v1", adminRoutes);
 app.use("/api/v1", inventoryRoutes);
