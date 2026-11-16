@@ -55,6 +55,8 @@ router.post("/webhooks/:id/test", authMiddleware, wh.test.bind(wh));
 router.get("/webhooks/:id/deliveries", authMiddleware, wh.deliveries.bind(wh));
 
 router.get("/statements/customer/:customer_id", authMiddleware, st.customer.bind(st));
+router.post("/statements/customer/:customer_id/email", authMiddleware, st.emailCustomer.bind(st));
+router.get("/statements/vendor/:vendor_id", authMiddleware, st.vendor.bind(st));
 
 router.get("/credit-limits/check", authMiddleware, cl.check.bind(cl));
 router.get("/credit-limits", authMiddleware, cl.list.bind(cl));

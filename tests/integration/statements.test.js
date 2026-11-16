@@ -119,8 +119,57 @@ test("the CSV neutralises formulas and carries the balances", async () => {
   assert.ok(lines.some((l) => l.startsWith("2026-03-10,Payment,PAY-1,Bank,0,3000,2600")));
 });
 
-test("the statements page permission is view only", () => {
+test("a vendor statement shows what is owed", async () => {
+  const v = await mongoose.model("Contact").create({ contact_id: "VE-S1", organization_id: org, admin_id: adminId, contact_type: "Vendor", contact_name: "Steel Supplies" });
+  const other = await mongoose.model("Contact").create({ contact_id: "VE-S2", organization_id: org, admin_id: adminId, contact_type: "Vendor", contact_name: "Other Vendor" });
+  const Bill = mongoose.model("PO_bill");
+  const bill = (no, date, total, extra = {}) => Bill.create({ organization_id: Number(org), admin_id: adminId, vendor_id: v._id, bill_number: no, billDate: date, status_type: "OPEN", total, subtotal: total, due_amt: total, ...extra });
+  await bill("VB-OLD", new Date(2026, 0, 5), 2000);
+  await bill("VB-1", new Date(2026, 2, 4), 6000);
+  await bill("VB-DRAFT", new Date(2026, 2, 6), 9999, { status_type: "DRAFT" });
+  await Bill.create({ organization_id: Number(org), admin_id: adminId, vendor_id: other._id, bill_number: "VB-OTHER", billDate: new Date(2026, 2, 7), status_type: "OPEN", total: 777 });
+  await mongoose.model("Payment").create({ organization_id: org, admin_id: adminId, contact_id: v._id, reference_number: "VP-1", date: new Date(2026, 2, 12), amount: 2500 });
+  await mongoose.model("Payment").create({ organization_id: org, admin_id: adminId, contact_id: v._id, reference_number: "VP-DEL", date: new Date(2026, 2, 13), amount: 900, is_deleted: true });
+  await mongoose.model("Vendor_credit").create({ organization_id: org, admin_id: adminId, credit_number: "VC-1", contact_id: String(v._id), date: new Date(2026, 2, 14), total: 500, status: "open" });
+  const r = await call("get", `/api/v1/statements/vendor/${v._id}?org_id=${org}&from=2026-03-01&to=2026-03-31`);
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.body.data.opening_balance, 2000);
+  assert.deepEqual(r.body.data.rows.map((x) => [x.type, x.number, x.debit, x.credit, x.balance]), [["Bill", "VB-1", 6000, 0, 8000], ["Payment", "VP-1", 0, 2500, 5500], ["Vendor credit", "VC-1", 0, 500, 5000]]);
+  assert.equal(r.body.data.closing_balance, 5000);
+  assert.equal((await call("get", `/api/v1/statements/vendor/${other._id}?org_id=${org}&from=2026-03-01&to=2026-03-31`)).body.data.closing_balance, 777);
+  assert.equal((await call("get", `/api/v1/statements/vendor/not-an-id?org_id=${org}&from=2026-03-01&to=2026-03-31`)).status, 404);
+  assert.equal((await call("get", `/api/v1/statements/vendor/${new mongoose.Types.ObjectId()}?org_id=${org}&from=2026-03-01&to=2026-03-31`)).status, 404);
+  const csv = await call("get", `/api/v1/statements/vendor/${v._id}?org_id=${org}&from=2026-03-01&to=2026-03-31&format=csv`);
+  assert.equal(csv.text.split("\n").at(-1), ",Closing balance,,,,,5000");
+});
+
+test("a statement can be emailed to the customer", async () => {
+  const mail = require("../../helpers/mailer");
+  const sent = [];
+  const original = mail.sendMail;
+  mail.sendMail = async (m) => (sent.push(m), { ok: true });
+  try {
+    const r = await call("post", "/api/v1/statements/customer/CU-S1/email", { org_id: org, from: "2026-03-01", to: "2026-03-31" });
+    assert.equal(r.status, 200, r.text);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, "s1@test.local");
+    assert.match(sent[0].html, /S-1/);
+    assert.match(sent[0].html, /4,100\.00/);
+    assert.equal((await call("post", "/api/v1/statements/customer/CU-S2/email", { org_id: org, from: "2026-03-01", to: "2026-03-31" })).status, 400, "no email address on file");
+    assert.equal((await call("post", "/api/v1/statements/customer/CU-S1/email", { org_id: org, from: "x", to: "y" })).status, 400);
+    assert.equal((await call("post", "/api/v1/statements/customer/NOPE/email", { org_id: org, from: "2026-03-01", to: "2026-03-31" })).status, 404);
+    mail.sendMail = async () => ({ ok: false, error: "smtp down" });
+    assert.equal((await call("post", "/api/v1/statements/customer/CU-S1/email", { org_id: org, from: "2026-03-01", to: "2026-03-31" })).status, 500);
+  } finally {
+    mail.sendMail = original;
+  }
+});
+
+test("the statements page permissions are separate for reading and emailing", () => {
   const only = (a) => ({ role: "user", permissions: { statements: a } });
   assert.equal(rbac.checkApiAccess(only(["view"]), "GET", "/api/v1/statements/customer/CU-1"), null);
   assert.ok(rbac.checkApiAccess({ role: "user", permissions: { invoices: ["view"] } }, "GET", "/api/v1/statements/customer/CU-1"));
+  assert.ok(rbac.checkApiAccess(only(["view"]), "POST", "/api/v1/statements/customer/CU-1/email"), "emailing needs create");
+  assert.equal(rbac.checkApiAccess(only(["view", "create"]), "POST", "/api/v1/statements/customer/CU-1/email"), null);
+  assert.equal(rbac.checkApiAccess(only(["view"]), "GET", "/api/v1/statements/vendor/abc"), null);
 });
