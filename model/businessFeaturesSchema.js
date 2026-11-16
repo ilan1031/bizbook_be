@@ -86,6 +86,29 @@ const RetainerSchema = new Schema(
 );
 RetainerSchema.index({ organization_id: 1, retainer_number: 1 }, { unique: true });
 
+// ---- cost centres ------------------------------------------------------------
+const CostCentreSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    code: { type: String, default: "" },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+CostCentreSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+const CostAssignmentSchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    module: { type: String, required: true },
+    record_id: { type: String, required: true },
+    centre_id: { type: String, required: true },
+  },
+  { timestamps: true }
+);
+CostAssignmentSchema.index({ organization_id: 1, module: 1, record_id: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -93,4 +116,6 @@ module.exports = {
   ApprovalRule: m("ApprovalRule", ApprovalRuleSchema),
   ApprovalRequest: m("ApprovalRequest", ApprovalRequestSchema),
   Retainer: m("Retainer", RetainerSchema),
+  CostCentre: m("CostCentre", CostCentreSchema),
+  CostAssignment: m("CostAssignment", CostAssignmentSchema),
 };

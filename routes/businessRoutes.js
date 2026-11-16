@@ -4,6 +4,7 @@ const periodLock = require("../helpers/periodLock");
 const cf = require("../controllers/customFieldController");
 const ap = require("../controllers/approvalController");
 const rt = require("../controllers/retainerController");
+const cc = require("../controllers/costCentreController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -29,5 +30,13 @@ router.post("/retainers", authMiddleware, periodLock.guard("retainer"), rt.creat
 router.post("/retainers/:number/payments", authMiddleware, periodLock.guard("retainer"), rt.receive.bind(rt));
 router.post("/retainers/:number/apply", authMiddleware, periodLock.guard("retainer"), rt.apply.bind(rt));
 router.post("/retainers/:number/void", authMiddleware, rt.void.bind(rt));
+
+router.get("/cost-centres/report", authMiddleware, cc.report.bind(cc));
+router.get("/cost-centres/assignment", authMiddleware, cc.assignment.bind(cc));
+router.put("/cost-centres/assign", authMiddleware, cc.assign.bind(cc));
+router.get("/cost-centres", authMiddleware, cc.list.bind(cc));
+router.post("/cost-centres", authMiddleware, cc.create.bind(cc));
+router.patch("/cost-centres/:id", authMiddleware, cc.update.bind(cc));
+router.delete("/cost-centres/:id", authMiddleware, cc.remove.bind(cc));
 
 module.exports = router;
