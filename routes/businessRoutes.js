@@ -13,6 +13,7 @@ const pr = require("../controllers/payrollController");
 const ei = require("../controllers/eInvoiceController");
 const co = require("../controllers/consolidatedController");
 const tm = require("../controllers/timeController");
+const mf = require("../controllers/manufacturingController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -90,5 +91,14 @@ router.post("/time/entries", authMiddleware, tm.logTime.bind(tm));
 router.patch("/time/entries/:id", authMiddleware, tm.editTime.bind(tm));
 router.delete("/time/entries/:id", authMiddleware, tm.removeTime.bind(tm));
 router.post("/time/bill", authMiddleware, tm.markBilled.bind(tm));
+
+router.get("/manufacturing/items", authMiddleware, mf.items.bind(mf));
+router.get("/manufacturing/boms", authMiddleware, mf.listBoms.bind(mf));
+router.post("/manufacturing/boms", authMiddleware, mf.createBom.bind(mf));
+router.patch("/manufacturing/boms/:id", authMiddleware, mf.updateBom.bind(mf));
+router.delete("/manufacturing/boms/:id", authMiddleware, mf.removeBom.bind(mf));
+router.post("/manufacturing/boms/:id/build", authMiddleware, periodLock.guard("assembly"), mf.build.bind(mf));
+router.get("/manufacturing/assemblies", authMiddleware, mf.listAssemblies.bind(mf));
+router.delete("/manufacturing/assemblies/:id", authMiddleware, mf.undo.bind(mf));
 
 module.exports = router;

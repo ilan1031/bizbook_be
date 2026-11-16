@@ -28,7 +28,7 @@ const StockMovementSchema = new mongoose.Schema(
     source_type: {
       type: String,
       required: true,
-      enum: ["opening", "bill", "invoice", "credit_note", "vendor_credit", "adjustment"],
+      enum: ["opening", "bill", "invoice", "credit_note", "vendor_credit", "adjustment", "assembly"],
     },
     source_id: { type: String, required: true },
     source_number: { type: String, default: "" },

@@ -248,6 +248,41 @@ const TimeEntrySchema = new Schema(
   { timestamps: true }
 );
 
+// ---- manufacturing -------------------------------------------------------------
+const BomSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    item_id: { type: String, required: true },
+    item_name: { type: String, default: "" },
+    // What one finished unit takes.
+    components: [{ item_id: String, item_name: String, quantity: Number }],
+    notes: { type: String, default: "" },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+BomSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+const AssemblySchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    assembly_number: { type: String, required: true },
+    bom_id: { type: String, required: true },
+    bom_name: { type: String, default: "" },
+    item_id: { type: String, required: true },
+    item_name: { type: String, default: "" },
+    quantity: { type: Number, required: true },
+    date: { type: String, required: true },
+    unit_cost: { type: Number, default: 0 },
+    total_cost: { type: Number, default: 0 },
+    components: [{ item_id: String, item_name: String, quantity: Number, unit_cost: Number }],
+  },
+  { timestamps: true }
+);
+AssemblySchema.index({ organization_id: 1, assembly_number: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -263,6 +298,8 @@ module.exports = {
   PayrollRun: m("PayrollRun", PayrollRunSchema),
   Project: m("Project", ProjectSchema),
   TimeEntry: m("TimeEntry", TimeEntrySchema),
+  Bom: m("Bom", BomSchema),
+  Assembly: m("Assembly", AssemblySchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
