@@ -8,6 +8,7 @@ const cc = require("../controllers/costCentreController");
 const ak = require("../controllers/apiKeyController");
 const wh = require("../controllers/webhookController");
 const st = require("../controllers/statementController");
+const cl = require("../controllers/creditLimitController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -54,5 +55,9 @@ router.post("/webhooks/:id/test", authMiddleware, wh.test.bind(wh));
 router.get("/webhooks/:id/deliveries", authMiddleware, wh.deliveries.bind(wh));
 
 router.get("/statements/customer/:customer_id", authMiddleware, st.customer.bind(st));
+
+router.get("/credit-limits/check", authMiddleware, cl.check.bind(cl));
+router.get("/credit-limits", authMiddleware, cl.list.bind(cl));
+router.put("/credit-limits/:customer_id", authMiddleware, cl.set.bind(cl));
 
 module.exports = router;

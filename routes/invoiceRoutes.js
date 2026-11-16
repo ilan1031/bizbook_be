@@ -25,7 +25,7 @@ router.post("/ask", authMiddleware, require("../controllers/assistantController"
 // Get invoice email details by invoice ID
 router.get("/invoice/:invoice_id/email", authMiddleware, InvoiceController.getInvoiceEmailDetails);
 // Change invoice status
-router.put("/invoices/status", authMiddleware, periodLock.guard("invoice"), approvalGate.invoiceSend, InvoiceController.updateInvoiceStatus);
+router.put("/invoices/status", authMiddleware, periodLock.guard("invoice"), approvalGate.invoiceSend, approvalGate.creditLimit, InvoiceController.updateInvoiceStatus);
 // Get invoice summary by customer ID
 router.get("/invoice/summary/list", authMiddleware, InvoiceController.getCustomerInvoiceSummary);
 router.get("/invoice/summary/income", authMiddleware, InvoiceController.getCustomerIncome);

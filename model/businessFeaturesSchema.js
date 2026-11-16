@@ -152,6 +152,19 @@ const WebhookDeliverySchema = new Schema(
   }
 );
 
+// ---- credit limits -----------------------------------------------------------
+const CreditLimitSchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    customer_id: { type: String, required: true },
+    customer_name: { type: String, default: "" },
+    limit: { type: Number, required: true },
+  },
+  { timestamps: true }
+);
+CreditLimitSchema.index({ organization_id: 1, customer_id: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -161,6 +174,7 @@ module.exports = {
   Retainer: m("Retainer", RetainerSchema),
   WebhookEndpoint: m("WebhookEndpoint", WebhookEndpointSchema),
   WebhookDelivery: m("WebhookDelivery", WebhookDeliverySchema),
+  CreditLimit: m("CreditLimit", CreditLimitSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),

@@ -56,4 +56,30 @@ const billOpen = gate("bill", async (req, org) => {
   return doc ? { record_id: id, amount: doc.total } : null;
 });
 
-module.exports = { gate, invoiceSend, billOpen };
+// Sending an invoice must not take the customer over their credit limit.
+const creditLimit = async (req, res, next) => {
+  try {
+    if (req.body?.status !== "sent") return next();
+    const org = orgOf(req);
+    const id = req.query?.invoice_id;
+    if (!org || !/^\d+$/.test(String(org)) || !id) return next();
+    const inv = await mongoose.model("Invoice").findOne({ organization_id: { $in: [String(org), Number(org)] }, invoice_id: String(id), deleted_at: null }).select("customer_id total").lean();
+    if (!inv?.customer_id) return next();
+    const row = await mongoose.model("CreditLimit").findOne({ organization_id: String(org), customer_id: String(inv.customer_id) }).lean();
+    if (!row) return next();
+    const owes = await require("../controllers/creditLimitController").outstandingOf(String(org), String(inv.customer_id), id);
+    const after = Math.round((owes + Number(inv.total || 0)) * 100) / 100;
+    if (after <= row.limit) return next();
+    return res.status(ST_CODES.FORBIDDEN).json({
+      status: false,
+      success: false,
+      code: "CREDIT_LIMIT_EXCEEDED",
+      message: `This would take ${row.customer_name || "the customer"} to ₹${after.toLocaleString("en-IN")}, over their credit limit of ₹${row.limit.toLocaleString("en-IN")} (they owe ₹${owes.toLocaleString("en-IN")} now). Raise the limit or collect payment first.`,
+    });
+  } catch (error) {
+    console.log("credit limit gate error", error);
+    return res.status(ST_CODES.INTERNAL_SERVER_ERROR).json({ status: false, success: false, message: "Couldn't check the credit limit. Please try again." });
+  }
+};
+
+module.exports = { gate, invoiceSend, billOpen, creditLimit };
