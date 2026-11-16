@@ -324,6 +324,8 @@ app.use(
 app.use("/api/v1", require("./middleware/fieldValidation"));
 // Every successful change is written to the organisation's audit trail (helpers/auditTrail.js).
 app.use("/api/v1", require("./helpers/auditTrail").middleware);
+// Changes are announced to the organisation's webhooks (helpers/webhooks.js).
+app.use("/api/v1", require("./helpers/webhooks").middleware);
 app.use("/api/v1", userRoutes);
 app.use("/api/v1", orgRoutes);
 app.use("/api/v1", itemRoutes);

@@ -6,6 +6,7 @@ const ap = require("../controllers/approvalController");
 const rt = require("../controllers/retainerController");
 const cc = require("../controllers/costCentreController");
 const ak = require("../controllers/apiKeyController");
+const wh = require("../controllers/webhookController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -43,5 +44,12 @@ router.delete("/cost-centres/:id", authMiddleware, cc.remove.bind(cc));
 router.get("/api-keys", authMiddleware, ak.list.bind(ak));
 router.post("/api-keys", authMiddleware, ak.create.bind(ak));
 router.delete("/api-keys/:id", authMiddleware, ak.revoke.bind(ak));
+
+router.get("/webhooks", authMiddleware, wh.list.bind(wh));
+router.post("/webhooks", authMiddleware, wh.create.bind(wh));
+router.patch("/webhooks/:id", authMiddleware, wh.update.bind(wh));
+router.delete("/webhooks/:id", authMiddleware, wh.remove.bind(wh));
+router.post("/webhooks/:id/test", authMiddleware, wh.test.bind(wh));
+router.get("/webhooks/:id/deliveries", authMiddleware, wh.deliveries.bind(wh));
 
 module.exports = router;

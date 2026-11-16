@@ -125,6 +125,33 @@ const ApiKeySchema = new Schema(
   { timestamps: true }
 );
 
+// ---- webhooks ----------------------------------------------------------------
+const WebhookEndpointSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    url: { type: String, required: true },
+    events: { type: [String], default: [] },
+    secret: { type: String, required: true },
+    active: { type: Boolean, default: true },
+    failures: { type: Number, default: 0 },
+    last_status: { type: String, default: "" },
+    last_sent_at: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+const WebhookDeliverySchema = new Schema(
+  {
+    organization_id: { type: String, required: true },
+    endpoint_id: { type: String, required: true, index: true },
+    event: { type: String, default: "" },
+    ok: { type: Boolean, default: false },
+    status_code: { type: Number, default: 0 },
+    error: { type: String, default: "" },
+    at: { type: Date, default: Date.now, expires: 60 * 60 * 24 * 30 },
+  }
+);
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -132,6 +159,8 @@ module.exports = {
   ApprovalRule: m("ApprovalRule", ApprovalRuleSchema),
   ApprovalRequest: m("ApprovalRequest", ApprovalRequestSchema),
   Retainer: m("Retainer", RetainerSchema),
+  WebhookEndpoint: m("WebhookEndpoint", WebhookEndpointSchema),
+  WebhookDelivery: m("WebhookDelivery", WebhookDeliverySchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
