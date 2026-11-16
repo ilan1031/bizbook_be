@@ -7,6 +7,7 @@ const rt = require("../controllers/retainerController");
 const cc = require("../controllers/costCentreController");
 const ak = require("../controllers/apiKeyController");
 const wh = require("../controllers/webhookController");
+const st = require("../controllers/statementController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -51,5 +52,7 @@ router.patch("/webhooks/:id", authMiddleware, wh.update.bind(wh));
 router.delete("/webhooks/:id", authMiddleware, wh.remove.bind(wh));
 router.post("/webhooks/:id/test", authMiddleware, wh.test.bind(wh));
 router.get("/webhooks/:id/deliveries", authMiddleware, wh.deliveries.bind(wh));
+
+router.get("/statements/customer/:customer_id", authMiddleware, st.customer.bind(st));
 
 module.exports = router;
