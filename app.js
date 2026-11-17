@@ -98,6 +98,7 @@ require("./model/teamAuditSchema");
 require("./cron/recurringInvoiceCron");
 require("./cron-job/cron");
 require("./cron/autoReminderCron");
+require("./cron/recurringJournalCron");
 
 // Common Routes
 const itemRoutes = require("./routes/itemRoutes");

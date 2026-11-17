@@ -16,6 +16,7 @@ const tm = require("../controllers/timeController");
 const mf = require("../controllers/manufacturingController");
 const br = require("../controllers/bankRuleController");
 const pl = require("../controllers/priceListController");
+const rj = require("../controllers/recurringJournalController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -116,5 +117,11 @@ router.post("/price-lists", authMiddleware, pl.create.bind(pl));
 router.patch("/price-lists/:id", authMiddleware, pl.update.bind(pl));
 router.put("/price-lists/:id/customers", authMiddleware, pl.setCustomers.bind(pl));
 router.delete("/price-lists/:id", authMiddleware, pl.remove.bind(pl));
+
+router.get("/recurring-journals", authMiddleware, rj.list.bind(rj));
+router.post("/recurring-journals", authMiddleware, rj.create.bind(rj));
+router.patch("/recurring-journals/:id", authMiddleware, rj.update.bind(rj));
+router.post("/recurring-journals/:id/run", authMiddleware, rj.runNow.bind(rj));
+router.delete("/recurring-journals/:id", authMiddleware, rj.remove.bind(rj));
 
 module.exports = router;

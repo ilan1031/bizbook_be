@@ -315,6 +315,27 @@ const PriceListSchema = new Schema(
 );
 PriceListSchema.index({ organization_id: 1, name: 1 }, { unique: true });
 
+// ---- recurring journals ---------------------------------------------------------
+const RecurringJournalSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    frequency: { type: String, enum: ["weekly", "monthly", "quarterly", "yearly"], required: true },
+    next_date: { type: String, required: true },
+    anchor_day: { type: Number, default: 0 },
+    end_date: { type: String, default: "" },
+    lines: [{ account_id: String, account_name: String, side: String, amount: Number }],
+    notes: { type: String, default: "" },
+    active: { type: Boolean, default: true },
+    runs: { type: Number, default: 0 },
+    last_run_at: { type: Date, default: null },
+    last_error: { type: String, default: "" },
+  },
+  { timestamps: true }
+);
+RecurringJournalSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -334,6 +355,7 @@ module.exports = {
   Assembly: m("Assembly", AssemblySchema),
   BankRule: m("BankRule", BankRuleSchema),
   PriceList: m("PriceList", PriceListSchema),
+  RecurringJournal: m("RecurringJournal", RecurringJournalSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
