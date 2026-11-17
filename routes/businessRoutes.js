@@ -15,6 +15,7 @@ const co = require("../controllers/consolidatedController");
 const tm = require("../controllers/timeController");
 const mf = require("../controllers/manufacturingController");
 const br = require("../controllers/bankRuleController");
+const pl = require("../controllers/priceListController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -107,5 +108,13 @@ router.post("/bank-rules/apply", authMiddleware, periodLock.guard("bankRule"), b
 router.post("/bank-rules", authMiddleware, br.create.bind(br));
 router.patch("/bank-rules/:id", authMiddleware, br.update.bind(br));
 router.delete("/bank-rules/:id", authMiddleware, br.remove.bind(br));
+
+router.get("/price-lists/items", authMiddleware, pl.items.bind(pl));
+router.get("/price-lists/rate", authMiddleware, pl.rate.bind(pl));
+router.get("/price-lists", authMiddleware, pl.list.bind(pl));
+router.post("/price-lists", authMiddleware, pl.create.bind(pl));
+router.patch("/price-lists/:id", authMiddleware, pl.update.bind(pl));
+router.put("/price-lists/:id/customers", authMiddleware, pl.setCustomers.bind(pl));
+router.delete("/price-lists/:id", authMiddleware, pl.remove.bind(pl));
 
 module.exports = router;

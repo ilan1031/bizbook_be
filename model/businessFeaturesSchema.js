@@ -299,6 +299,22 @@ const BankRuleSchema = new Schema(
   { timestamps: true }
 );
 
+// ---- price lists ---------------------------------------------------------------
+const PriceListSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    // Every item moves by this percent (-10 is 10% off, 5 is 5% on top), unless it has its own rate below.
+    percent: { type: Number, default: 0 },
+    items: [{ item_id: String, item_name: String, rate: Number }],
+    customer_ids: { type: [String], default: [] },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+PriceListSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -317,6 +333,7 @@ module.exports = {
   Bom: m("Bom", BomSchema),
   Assembly: m("Assembly", AssemblySchema),
   BankRule: m("BankRule", BankRuleSchema),
+  PriceList: m("PriceList", PriceListSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
