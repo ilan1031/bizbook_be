@@ -283,6 +283,22 @@ const AssemblySchema = new Schema(
 );
 AssemblySchema.index({ organization_id: 1, assembly_number: 1 }, { unique: true });
 
+// ---- bank rules ----------------------------------------------------------------
+const BankRuleSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    account_id: { type: String, default: "" }, // a bank or cash account, or "" for any
+    contains: { type: String, required: true },
+    direction: { type: String, enum: ["in", "out", "any"], default: "any" },
+    category_account_id: { type: String, required: true },
+    category_account_name: { type: String, default: "" },
+    active: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -300,6 +316,7 @@ module.exports = {
   TimeEntry: m("TimeEntry", TimeEntrySchema),
   Bom: m("Bom", BomSchema),
   Assembly: m("Assembly", AssemblySchema),
+  BankRule: m("BankRule", BankRuleSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
