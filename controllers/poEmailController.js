@@ -200,7 +200,7 @@ function generateInviteToken(contactData) {
   // Generate token with 5 minutes expiry (300 seconds)
   const token = jwt.sign(
     payload,
-    process.env.JWT_SECRET || "portal-invite-secret-key",
+    process.env.JWT_SECRET,
     // { expiresIn: "5m" }
     { expiresIn: "24h" }
   );
@@ -655,7 +655,7 @@ async verifyPortalInvite(req, res) {
     // Verify the token
     let decoded;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || "portal-invite-secret-key");
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
     } catch (jwtError) {
       return res.status(ST_CODES.UNAUTHORIZED).json({
         status: false,

@@ -1,4 +1,5 @@
 const express = require("express");
+const requireRows = require("../middleware/requireRows");
 const router = express.Router();
 const SoImportController = require("../controllers/soImportController");
 const authMiddleware = require("../middleware/userMiddleware");
@@ -18,7 +19,7 @@ const authMiddleware = require("../middleware/userMiddleware");
 // Get collection keys (columns) for SO import
 router.get("/get-column", authMiddleware, SoImportController.sendCollecetionKeys);
 // Import quote for sales order
-router.post("/quote", authMiddleware, SoImportController.importQuote);
+router.post("/quote", authMiddleware, requireRows, SoImportController.importQuote);
 // router.post(
 //   "/purchase-order",
 //   authMiddleware,

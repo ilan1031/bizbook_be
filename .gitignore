@@ -134,3 +134,7 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Uploaded customer and business documents are data, never source.
+/uploads/*
+!/uploads/.gitkeep

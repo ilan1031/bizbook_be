@@ -487,7 +487,7 @@ class WorkspaceController {
       if (String(next) === String(current)) {
         return res.status(ST_CODES.BAD_REQUEST).json({ message: "Choose a password different from the current one" });
       }
-      user.password = await bcrypt.hash(String(next), 10);
+      user.password = await bcrypt.hash(String(next), 12);
       if (isClient) {
         await user.save();
         return res.status(ST_CODES.OK).json({ message: "Password changed" });

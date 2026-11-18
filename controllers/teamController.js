@@ -218,7 +218,7 @@ class TeamController {
       }
       try {
         const update = { status: "active", team_accepted_at: new Date(), approved_at: new Date() };
-        if (needsPassword) update.password = await bcrypt.hash(password, 10);
+        if (needsPassword) update.password = await bcrypt.hash(password, 12);
         await Users().updateOne({ _id: user._id }, { $set: update });
       } catch (error) {
         await Members().updateOne({ _id: member._id }, { $set: { status: "invited", invite_hash: sha(decoded.n), invite_expires_at: new Date(decoded.exp * 1000) }, $unset: { accepted_at: 1 } });

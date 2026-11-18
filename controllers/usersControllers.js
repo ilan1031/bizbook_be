@@ -8,6 +8,7 @@ const queryHelper = require("../helpers/query");
 const ST_CODES = require("../helpers/statusCodeHelpers");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const loginGuard = require("../helpers/loginGuard");
 const crypto = require("crypto");
 const { getClientIp, CATALOG } = require("../helpers/rbac");
 const { deviceIdOf, findDevice, newDevice } = require("../helpers/devices");
@@ -258,7 +259,7 @@ class usersController {
         return res.status(400).json({ message: "This mobile number is already registered" });
       }
 
-      const hashedPassword = await bcrypt.hash(String(password), 10);
+      const hashedPassword = await bcrypt.hash(String(password), 12);
 
       // New accounts wait for superadmin approval and get no pages until the
       // superadmin grants them. The sign-up IP becomes their first allowed IP.
@@ -338,6 +339,10 @@ class usersController {
 
       // Accept an email address or a 10-digit mobile number.
       const login = String(email).trim().toLowerCase();
+      const lockedMinutes = await loginGuard.lockedFor("user", login);
+      if (lockedMinutes) {
+        return res.status(429).json({ code: "ACCOUNT_LOCKED", message: `Too many wrong passwords. Try again in ${lockedMinutes} minute${lockedMinutes === 1 ? "" : "s"}.` });
+      }
       let user = null;
       if (login.includes("@")) {
         user = await UsersCollection.findOne({ email: login });
@@ -353,10 +358,13 @@ class usersController {
           }
         }
       }
-      if (!user)
+      if (!user) {
+        await loginGuard.failed("user", login);
         return res
           .status(ST_CODES.BAD_REQUEST)
           .json({ message: "Invalid credentials" });
+      }
+      await loginGuard.cleared("user", login);
 
       if (user.role !== "superadmin") {
         if (user.status !== "active") {
@@ -546,12 +554,12 @@ class usersController {
       }
 
       const user = await UsersCollection.findOne({ _id: decoded.userId });
-      const organization = await OrgCollection.findOne({ admin_id: user._id });
       if (!user) {
         return res
           .status(401)
           .json({ message: "User not found.", success: false });
       }
+      const organization = await OrgCollection.findOne({ admin_id: user._id });
 
       res.status(200).json({
         status: true,
@@ -570,7 +578,6 @@ class usersController {
   // middleware token checking for customer portal
   async fetchClient(req, res) {
     try {
-      console.log("divyaaaaaaaaaa");
       const token = req.params.token;
       if (!token) {
         return res
@@ -586,12 +593,12 @@ class usersController {
       }
 
       const user = await ClientCollection.findOne({ _id: decoded.userId });
-      const organization = await OrgCollection.findOne({ admin_id: user._id });
       if (!user) {
         return res
           .status(401)
           .json({ message: "User not found.", success: false });
       }
+      const organization = await OrgCollection.findOne({ admin_id: user._id });
 
       res.status(200).json({
         status: true,
@@ -646,17 +653,20 @@ class usersController {
           .json({ message: "Email and password are required" });
       }
 
+      const clientName = String(email).trim().toLowerCase();
+      const lockedMinutes = await loginGuard.lockedFor("client", clientName);
+      if (lockedMinutes) {
+        return res.status(429).json({ code: "ACCOUNT_LOCKED", message: `Too many wrong passwords. Try again in ${lockedMinutes} minute${lockedMinutes === 1 ? "" : "s"}.` });
+      }
       const user = await ClientCollection.findOne({ email: String(email), role: String(role) });
-      if (!user)
+      const isMatch = user ? await bcrypt.compare(String(password), user.password) : false;
+      if (!user || !isMatch) {
+        await loginGuard.failed("client", clientName);
         return res
           .status(ST_CODES.BAD_REQUEST)
           .json({ message: "Invalid credentials" });
-
-      const isMatch = await bcrypt.compare(String(password), user.password);
-      if (!isMatch)
-        return res
-          .status(ST_CODES.BAD_REQUEST)
-          .json({ message: "Invalid credentials" });
+      }
+      await loginGuard.cleared("client", clientName);
 
       // The portal is only open while the business that owns this customer
       // is active and has Customer Portal switched on by the superadmin.
@@ -734,7 +744,7 @@ class usersController {
       const contact = invite.person && (await ContactPersonCollection.findOne({ contact_person_id: invite.claims.clientPersonId }));
       if (!contact) return res.status(404).json({ message: "This account does not exist" });
 
-      const hashedPassword = await bcrypt.hash(String(password), 10);
+      const hashedPassword = await bcrypt.hash(String(password), 12);
       const newUser = new ClientCollection({
         email: invite.email,
         password: hashedPassword,

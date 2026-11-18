@@ -180,6 +180,7 @@ const API_RULES = [
   // Team management: the feature gate above decides who may use it.
   { re: /^\/api\/v1\/team(\/|$)/, open: true },
 
+  { re: /^\/api\/v1\/files\/link$/, shared: true },
   { re: /^\/api\/v1\/kpi\//, pages: ["home"] },
   // Stock: the settings are read by anyone with a page, changed with the items page;
   // the valuation report and adjustments have their own pages.

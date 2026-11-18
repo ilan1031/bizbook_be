@@ -7,7 +7,7 @@
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 
-const secret = () => process.env.JWT_SECRET || "portal-invite-secret-key";
+const secret = () => process.env.JWT_SECRET;
 
 const readInvite = async (token) => {
   let claims;

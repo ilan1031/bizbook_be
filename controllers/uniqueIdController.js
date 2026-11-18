@@ -31,6 +31,7 @@ class UniqueIdController {
         prefix = "PM";
         digits = 5;
       }
+      if (!collection) return res.status(400).send({ message: "Unknown module" });
       let uniqueID = await commonHelper.generateUniqueId(
         collection,
         uniqueField,

@@ -98,7 +98,7 @@ class PortalPasswordController {
       if (!client || stamp(client.password) !== decoded.s) {
         return res.status(ST_CODES.BAD_REQUEST).json({ message: "This reset link has already been used." });
       }
-      client.password = await bcrypt.hash(String(password), 10);
+      client.password = await bcrypt.hash(String(password), 12);
       await client.save();
       return res.status(ST_CODES.OK).json({ message: "Password updated. You can sign in now." });
     } catch (error) {

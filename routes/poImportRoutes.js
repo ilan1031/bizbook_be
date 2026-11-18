@@ -1,4 +1,5 @@
 const express = require("express");
+const requireRows = require("../middleware/requireRows");
 const router = express.Router();
 const ImportController = require("../controllers/poImportController");
 const authMiddleware = require("../middleware/userMiddleware");
@@ -18,7 +19,7 @@ const authMiddleware = require("../middleware/userMiddleware");
 // Get collection keys (columns) for PO import
 router.get("/get-column", authMiddleware, ImportController.sendCollecetionKeys);
 // Import bills from uploaded file (PO)
-router.post("/import-bills", authMiddleware, ImportController.uploadBills);
+router.post("/import-bills", authMiddleware, requireRows, ImportController.uploadBills);
 // Import purchase order from uploaded file (PO)
-router.post("/purchase-order", authMiddleware, ImportController.uploadPurchaseOrder);
+router.post("/purchase-order", authMiddleware, requireRows, ImportController.uploadPurchaseOrder);
 module.exports = router;

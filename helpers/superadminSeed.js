@@ -28,7 +28,7 @@ const ensureSuperadmin = async () => {
     }
     await Users.create({
       email,
-      password: await bcrypt.hash(password, 10),
+      password: await bcrypt.hash(password, 12),
       mobile: process.env.SUPERADMIN_MOBILE || "0000000000",
       company_name: "Super Admin",
       role: "superadmin",
@@ -43,7 +43,7 @@ const ensureSuperadmin = async () => {
   const update = { role: "superadmin", status: "active" };
   if (process.env.SUPERADMIN_MOBILE) update.mobile = process.env.SUPERADMIN_MOBILE;
   if (process.env.SUPERADMIN_RESET_PASSWORD === "true" && password) {
-    update.password = await bcrypt.hash(password, 10);
+    update.password = await bcrypt.hash(password, 12);
     console.log("Superadmin password reset from SUPERADMIN_PASSWORD");
   }
   await Users.updateOne({ _id: existing._id }, { $set: update });

@@ -39,11 +39,17 @@ const authMiddleware = async (req, res, next) => {
   // user out.
   let decoded;
   try {
-    decoded = jwt.verify(userToken, process.env.JWT_SECRET);
+    decoded = jwt.verify(userToken, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch (error) {
     return res
       .status(401)
       .json({ code: "SESSION_EXPIRED", message: "Invalid or expired token.", success: false });
+  }
+  // Only a real session token is a session. The short-lived tokens made along the
+  // way (a sign-in code still to be entered, a password reset, an invitation) carry
+  // a "purpose" and no role; accepting one as a session would skip the sign-in code.
+  if (decoded.purpose || !decoded.userId || !["admin", "client"].includes(decoded.role)) {
+    return res.status(401).json({ code: "SESSION_EXPIRED", message: "Invalid or expired token.", success: false });
   }
   try {
     // An API key is a read-only token for one organisation. It must still be

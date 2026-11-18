@@ -51,7 +51,7 @@ const localStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads")); // Store in 'uploads' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -118,7 +118,7 @@ const createDiskStorage = (folderName) => {
       cb(null, path.join(__dirname, `../uploads/${folderName}`));
     },
     filename: (req, file, cb) => {
-      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+      const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
       cb(
         null,
         `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -132,7 +132,7 @@ const storage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/bills")); // Store in 'uploads' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -144,7 +144,7 @@ const paymentStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/payment-made")); // Store in 'uploads' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     console.log("*****file*****",file.fieldname,uniqueSuffix,path.extname(file.originalname));
     cb(
       null,
@@ -186,7 +186,7 @@ const salesStorage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
     console.log("File being uploaded:", file);
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -199,7 +199,7 @@ const quotationStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/quotation")); // Store in 'uploads' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -212,7 +212,7 @@ const invoiceStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/invoice")); // Store in 'uploads' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -225,7 +225,7 @@ const customerStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/customers")); // Store in 'uploads customer' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -238,7 +238,7 @@ const deliveryChallanStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/deliveryChallan")); // Store in 'uploads customer' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -251,7 +251,7 @@ const recurringInvoiceStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/recurringInvoice")); // Store in 'uploads customer' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`
@@ -263,7 +263,7 @@ const paymentMadeStorage = multer.diskStorage({
     cb(null, path.join(__dirname, "../uploads/paymentMade")); // Store in 'uploads customer' directory
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "-" + require("crypto").randomBytes(16).toString("hex");
     cb(
       null,
       `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`

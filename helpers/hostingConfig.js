@@ -19,8 +19,9 @@ const trustProxySetting = (env = process.env) => {
 // CORS: the origins allowed to call the API from a browser. FRONTEND_URL and
 // PORTAL_URL may each list several, comma-separated. An entry may use "*" for
 // one hostname label, e.g. https://*.vercel.app for Vercel preview URLs.
+// The local development origin is allowed everywhere except production.
 const originMatchers = (env = process.env) =>
-  [...new Set([...String(env.FRONTEND_URL || "").split(","), ...String(env.PORTAL_URL || "").split(","), "http://localhost:3000"])]
+  [...new Set([...String(env.FRONTEND_URL || "").split(","), ...String(env.PORTAL_URL || "").split(","), ...(env.NODE_ENV === "production" ? [] : ["http://localhost:3000"])])]
     .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean)
     .map((entry) =>

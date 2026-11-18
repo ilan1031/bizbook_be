@@ -9,12 +9,15 @@ const dotenv = require("dotenv");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const app = express();
+app.disable("x-powered-by");
 // Note: app.js lives at the backend project root, so its own .env is just
 // "./.env" here — not "../.env" (that was pointing one directory too high,
 // at the repo root). It worked before only because config/config.js later
 // loaded the correct path itself; fixed here so JWT_SECRET (and everything
 // else) is reliably available as soon as app.js needs it.
 dotenv.config({ path: path.join(__dirname, ".env") });
+// Before any model is loaded: values the database can't use become 400s, not 500s.
+require("./middleware/clientErrors").install();
 // Calls the backend makes to itself are recognised by the auth middleware.
 require("./helpers/internalCall").installAxiosHeader(require("axios"));
 
@@ -219,6 +222,8 @@ app.use(
   })
 );
 
+app.use("/api", require("./middleware/clientErrors").middleware);
+
 // Health check for the hosting platform (Render's healthCheckPath).
 app.get("/api-health", (req, res) => {
   const dbUp = require("mongoose").connection.readyState === 1;
@@ -232,6 +237,14 @@ app.use(bodyParser.urlencoded({ limit: "10mb", extended: true }));
 // Basic security headers (CSP disabled — this app serves its own EJS/Swagger
 // views, and a default CSP would break them without more tuning).
 app.use(helmet({ contentSecurityPolicy: false }));
+// The API only ever answers with JSON, files or its error page: nothing it sends
+// may load scripts, frames or other sites' resources.
+app.use("/api", helmet.contentSecurityPolicy({ useDefaults: false, directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'none'"], formAction: ["'none'"] } }));
+app.use((req, res, next) => {
+  res.setHeader("Cache-Control", req.path.startsWith("/uploads") ? "private, max-age=300" : "no-store");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  next();
+});
 
 // General API rate limit — slows down brute-forcing and body-size abuse
 // since nothing else in the app currently limits request volume.
@@ -305,21 +318,32 @@ app.use(
   authLimiter
 );
 
-app.use(logger("dev"));
+// Request log: addresses with a token or reset link in them are written without it.
+logger.token("safe-url", (req) =>
+  String(req.originalUrl || req.url)
+    .replace(/(\/(?:fetch|verify-invite|invite)\/)[^/?]+/gi, "$1[redacted]")
+    .replace(/([?&](?:token|sig|exp|otp|code|password|api_key)=)[^&]+/gi, "$1[redacted]")
+);
+app.use(logger(":method :safe-url :status :response-time ms - :res[content-length]"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
-// Attachments are shown by the front end, which runs on another origin, so
-// they may be embedded cross-origin (helmet's default is same-origin only).
+// Attachments are private: a file is served only through a short-lived signed link
+// made for a signed-in person (GET /api/v1/files/link, helpers/fileLinks.js). The
+// front end runs on another origin and shows them, so they may be embedded cross-origin.
 app.use(
   "/uploads",
+  require("./helpers/fileLinks").guard,
   (req, res, next) => {
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     next();
   },
-  express.static(path.join(__dirname, "uploads"))
+  express.static(path.join(__dirname, "uploads"), { index: false, dotfiles: "deny", redirect: false })
 );
+
+// Database operators and prototype keys in any input are refused.
+app.use("/api", require("./middleware/noOperators"));
 
 // Assign routes COMMON BEO
 // Every field of every JSON body is checked against helpers/fieldRules.js (GSTIN, PAN, email, phone, names, ...).
