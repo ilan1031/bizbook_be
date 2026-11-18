@@ -56,6 +56,42 @@ const billOpen = gate("bill", async (req, org) => {
   return doc ? { record_id: id, amount: doc.total } : null;
 });
 
+// Opening or issuing a purchase order from draft needs its approval.
+const poOpen = gate("purchaseorder", async (req, org) => {
+  const id = req.query?.po_id;
+  if (!id || !["open", "issued"].includes(req.query?.status)) return null;
+  const doc = await mongoose.model("Purchase_Order").findOne({ org_id: org, purchase_number: String(id) }).select("total").lean();
+  return doc ? { record_id: id, amount: doc.total } : null;
+});
+
+// A credit note is held in draft until approved: making it open needs approval.
+const creditNoteOpen = gate("creditnote", async (req, org) => {
+  if (!String(req.originalUrl).includes("/credit-notes")) return null;
+  if (req.body?.status !== "open") return null;
+  const id = req.params?.id;
+  if (!id) return null;
+  const doc = await mongoose.model("Credit_note").findOne({ organization_id: org, credit_number: String(id) }).select("total").lean();
+  return doc ? { record_id: id, amount: doc.total } : null;
+});
+
+// Creating or editing a credit note straight into "open" would skip approval, so
+// when a rule is on it stays a draft and is opened through the status route.
+const creditNoteCreate = async (req, res, next) => {
+  try {
+    if (!String(req.originalUrl).includes("/credit-notes")) return next();
+    const org = req.query?.org_id;
+    if (!org || !/^\d+$/.test(String(org))) return next();
+    const rule = await mongoose.model("ApprovalRule").findOne({ organization_id: String(org), module: "creditnote" }).lean();
+    if (!rule?.enabled) return next();
+    if (req.method === "POST") req.body = { ...(req.body || {}), status: "draft" };
+    else if (req.body?.status === "open") req.body = { ...req.body, status: undefined };
+    return next();
+  } catch (error) {
+    console.log("credit note gate error", error);
+    return res.status(ST_CODES.INTERNAL_SERVER_ERROR).json({ status: false, success: false, message: "Couldn't check approval. Please try again." });
+  }
+};
+
 // Sending an invoice must not take the customer over their credit limit.
 const creditLimit = async (req, res, next) => {
   try {
@@ -82,4 +118,4 @@ const creditLimit = async (req, res, next) => {
   }
 };
 
-module.exports = { gate, invoiceSend, billOpen, creditLimit };
+module.exports = { gate, invoiceSend, billOpen, poOpen, creditNoteOpen, creditNoteCreate, creditLimit };

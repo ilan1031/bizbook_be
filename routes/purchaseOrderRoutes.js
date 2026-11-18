@@ -2,6 +2,7 @@ const express = require("express");
 const purchaseOrderController = require("../controllers/purchaseOrderController");
 const authMiddleware = require("../middleware/userMiddleware");
 const { upload } = require("../helpers/multer");
+const approvalGate = require("../helpers/approvalGate");
 const router = express.Router();
 
 
@@ -28,7 +29,7 @@ router.post("/purchase-orders/update-status-void", authMiddleware, purchaseOrder
 // Mark a purchase order as draft
 router.post("/purchase-orders/update-status-draft", authMiddleware, purchaseOrderController.updatePurchaseOrderStatusToDraft);
 // Change purchase order status from draft
-router.post("/purchase-orders/update-status-from-draft", authMiddleware, purchaseOrderController.updatePurchaseOrderStatusFromDraft);
+router.post("/purchase-orders/update-status-from-draft", authMiddleware, approvalGate.poOpen, purchaseOrderController.updatePurchaseOrderStatusFromDraft);
 // Add a comment to a purchase order
 router.post("/purchase-orders/add-comment", authMiddleware, purchaseOrderController.addCommentToPurchaseOrder);
 // Add a document to a purchase order

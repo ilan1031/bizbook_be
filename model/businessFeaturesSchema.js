@@ -355,6 +355,32 @@ const DeferredScheduleSchema = new Schema(
 );
 DeferredScheduleSchema.index({ organization_id: 1, name: 1 }, { unique: true });
 
+// ---- expense claims -------------------------------------------------------------
+const ExpenseClaimSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    claim_number: { type: String, required: true },
+    employee_name: { type: String, required: true },
+    title: { type: String, required: true },
+    lines: [{ date: String, description: String, account_id: String, account_name: String, amount: Number }],
+    total: { type: Number, required: true },
+    status: { type: String, enum: ["submitted", "approved", "rejected", "paid", "cancelled"], default: "submitted" },
+    requested_by: { type: String, default: "" },
+    requested_by_name: { type: String, default: "" },
+    decided_by: { type: String, default: "" },
+    decided_by_name: { type: String, default: "" },
+    decided_at: { type: Date, default: null },
+    reject_reason: { type: String, default: "" },
+    approve_journal_id: { type: String, default: "" },
+    pay_journal_id: { type: String, default: "" },
+    paid_from_id: { type: String, default: "" },
+    paid_on: { type: String, default: "" },
+  },
+  { timestamps: true }
+);
+ExpenseClaimSchema.index({ organization_id: 1, claim_number: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -376,6 +402,7 @@ module.exports = {
   PriceList: m("PriceList", PriceListSchema),
   RecurringJournal: m("RecurringJournal", RecurringJournalSchema),
   DeferredSchedule: m("DeferredSchedule", DeferredScheduleSchema),
+  ExpenseClaim: m("ExpenseClaim", ExpenseClaimSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),
