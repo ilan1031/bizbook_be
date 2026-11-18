@@ -336,6 +336,25 @@ const RecurringJournalSchema = new Schema(
 );
 RecurringJournalSchema.index({ organization_id: 1, name: 1 }, { unique: true });
 
+// ---- deferred revenue -----------------------------------------------------------
+const DeferredScheduleSchema = new Schema(
+  {
+    organization_id: { type: String, required: true, index: true },
+    admin_id: { type: Schema.Types.ObjectId, ref: "user", required: true },
+    name: { type: String, required: true },
+    total: { type: Number, required: true },
+    deferral_account_id: { type: String, required: true },
+    deferral_account_name: { type: String, default: "" },
+    revenue_account_id: { type: String, required: true },
+    revenue_account_name: { type: String, default: "" },
+    entries: [{ date: String, amount: Number, journal_id: { type: String, default: "" }, posted_at: { type: Date, default: null } }],
+    status: { type: String, enum: ["active", "completed", "cancelled"], default: "active" },
+    last_error: { type: String, default: "" },
+  },
+  { timestamps: true }
+);
+DeferredScheduleSchema.index({ organization_id: 1, name: 1 }, { unique: true });
+
 const m = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 module.exports = {
   CustomFieldDef: m("CustomFieldDef", CustomFieldDefSchema),
@@ -356,6 +375,7 @@ module.exports = {
   BankRule: m("BankRule", BankRuleSchema),
   PriceList: m("PriceList", PriceListSchema),
   RecurringJournal: m("RecurringJournal", RecurringJournalSchema),
+  DeferredSchedule: m("DeferredSchedule", DeferredScheduleSchema),
   ApiKey: m("ApiKey", ApiKeySchema),
   CostCentre: m("CostCentre", CostCentreSchema),
   CostAssignment: m("CostAssignment", CostAssignmentSchema),

@@ -79,6 +79,7 @@ const PAGES = [
   { key: "bankRules", label: "Bank Rules", group: "General", routes: ["/banking/rules"], actions: ["view", "create", "edit", "delete", "approve"] },
   { key: "priceLists", label: "Price Lists", group: "Sales", routes: ["/sales/pricelists"], actions: ["view", "create", "edit", "delete"] },
   { key: "recurringJournals", label: "Recurring Journals", group: "Accountant", routes: ["/accountant/recurringjournals"], actions: ["view", "create", "edit", "delete"] },
+  { key: "deferredRevenue", label: "Deferred Revenue", group: "Accountant", routes: ["/accountant/deferredrevenue"], actions: ["view", "create", "edit"] },
   { key: "retainers", label: "Retainer Invoices", group: "Sales", routes: ["/sales/retainers"], actions: ["view", "create", "edit", "delete"] },
   { key: "budgets", label: "Budgets", group: "Accountant", routes: ["/accountant/budgets"] },
   { key: "exchangeRates", label: "Exchange Rates", group: "Accountant", routes: ["/accountant/exchangerates"], actions: ["view", "create", "delete"] },
@@ -277,6 +278,8 @@ const API_RULES = [
   { re: /^\/api\/v1\/credit-limits(\/|$)/, pages: ["creditLimits"] },
   { re: /^\/api\/v1\/einvoice(\/|$)/, pages: ["eInvoice"], action: "view" },
   { re: /^\/api\/v1\/recurring-journals(\/|$)/, pages: ["recurringJournals"] },
+  { re: /^\/api\/v1\/deferred-revenue\/[^/]+\/(run|cancel)$/, pages: ["deferredRevenue"], action: "edit" },
+  { re: /^\/api\/v1\/deferred-revenue(\/|$)/, pages: ["deferredRevenue"] },
   // Whoever writes a sales document gets the customer's rate; managing lists is its own page.
   { re: /^\/api\/v1\/price-lists\/rate$/, pages: ["priceLists", "quotes", "salesOrders", "invoices"], anyAction: ["view", "create", "edit"] },
   { re: /^\/api\/v1\/price-lists(\/|$)/, pages: ["priceLists"] },
