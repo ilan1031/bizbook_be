@@ -282,6 +282,9 @@ const authMiddleware = async (req, res, next) => {
       // name, or the signed-in account's email.
       res.locals.actor_name = (member && member.name) || user.email || "";
       res.locals.member = member;
+      // Personal and bank details are masked (middleware/maskData.js) for an API key and
+      // for a team member whose role doesn't include "sensitiveData".
+      res.locals.mask = Boolean(decoded.api_key) || Boolean(member && !(acting?.permissions?.sensitiveData || []).includes("view"));
       res.locals.role = decoded.role;
       res.locals.is_superadmin = user.role === "superadmin";
       res.user = viewing ? viewing.owner : acting || user;

@@ -31,6 +31,8 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
   );
   process.exit(1);
 }
+// Refuse to run in production with missing or weak settings.
+require("./helpers/productionCheck").enforce();
 // Account email (sign-in codes, sign-up and approval notices): say clearly
 // when it can't be delivered.
 {
@@ -223,6 +225,7 @@ app.use(
 );
 
 app.use("/api", require("./middleware/clientErrors").middleware);
+app.use("/api", require("./middleware/maskData").middleware);
 
 // Health check for the hosting platform (Render's healthCheckPath).
 app.get("/api-health", (req, res) => {

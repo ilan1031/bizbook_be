@@ -448,7 +448,7 @@ const processRecurringInvoices = async () => {
   }
 };
 
-cron.schedule("0 0 * * *", () => {
-  processRecurringInvoices();
+cron.schedule("0 0 * * *", require("../helpers/cronLock").once("recurring-invoices", async () => {
+  await processRecurringInvoices();
   console.log("Scheduled recurring invoice task executed at midnight.");
-});
+}));

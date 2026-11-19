@@ -79,6 +79,7 @@ const PAGES = [
   { key: "bankRules", label: "Bank Rules", group: "General", routes: ["/banking/rules"], actions: ["view", "create", "edit", "delete", "approve"] },
   { key: "priceLists", label: "Price Lists", group: "Sales", routes: ["/sales/pricelists"], actions: ["view", "create", "edit", "delete"] },
   { key: "recurringJournals", label: "Recurring Journals", group: "Accountant", routes: ["/accountant/recurringjournals"], actions: ["view", "create", "edit", "delete"] },
+  { key: "sensitiveData", label: "See Full Personal & Bank Details", group: "Features", routes: [], apiOnly: true, actions: ["view"] },
   { key: "expenseClaims", label: "Expense Claims", group: "Purchase", routes: ["/purchase/expenseclaims"], actions: ["view", "create", "edit", "approve"] },
   { key: "deferredRevenue", label: "Deferred Revenue", group: "Accountant", routes: ["/accountant/deferredrevenue"], actions: ["view", "create", "edit"] },
   { key: "retainers", label: "Retainer Invoices", group: "Sales", routes: ["/sales/retainers"], actions: ["view", "create", "edit", "delete"] },

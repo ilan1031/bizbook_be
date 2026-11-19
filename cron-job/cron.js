@@ -269,8 +269,8 @@ const recurringBill = async () => {
 // Cron: Run once daily at 00:00 (midnight)
 // cron.schedule("* * * * * *", function async() {
 // cron.schedule("* * * * *", () => {
-cron.schedule("0 0 * * *", () => {
-  recurringExpense();
-  recurringBill();
+cron.schedule("0 0 * * *", require("../helpers/cronLock").once("recurring-expense-bill", async () => {
+  await recurringExpense();
+  await recurringBill();
   console.log("Scheduled recurring expense task executed at midnight.");
-});
+}));
