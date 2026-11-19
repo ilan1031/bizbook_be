@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [bizbooks_uat]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Transactions need a replica set, so the test database is one.
+      - uses: supercharge/mongodb-github-action@1.11.0
+        with:
+          mongodb-version: "7.0"
+          mongodb-replica-set: rs0
+      - run: npm ci
+      - name: Known vulnerabilities (production packages)
+        run: npm audit --omit=dev --audit-level=critical
+      - name: Unit and integration tests
+        run: npm test
+        env:
+          TEST_DB_URL: mongodb://127.0.0.1:27017/bizbooks_test?replicaSet=rs0

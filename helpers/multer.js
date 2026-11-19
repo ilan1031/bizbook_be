@@ -46,6 +46,20 @@
 const multer = require("multer");
 const path = require("path");
 
+// Every file stored on disk is handed to helpers/fileStore.js once it is written: it
+// records who uploaded it and moves it to ImageKit when that is configured.
+const diskStorage = multer.diskStorage.bind(multer);
+multer.diskStorage = (options) => {
+  const engine = diskStorage(options);
+  const handle = engine._handleFile.bind(engine);
+  engine._handleFile = (req, file, cb) =>
+    handle(req, file, (err, info) => {
+      if (err || !info) return cb(err, info);
+      require("./fileStore").received(req, info).then(() => cb(null, info), () => cb(null, info));
+    });
+  return engine;
+};
+
 const localStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, path.join(__dirname, "../uploads")); // Store in 'uploads' directory

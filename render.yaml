@@ -53,6 +53,9 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # Optional: a Slack/Discord/Teams incoming-webhook address that gets a message when the server errors or a job fails.
+      - key: ALERT_WEBHOOK_URL
+        sync: false
       - key: IMAGEKIT_PUBLIC_KEY
         sync: false
       - key: IMAGEKIT_PRIVATE_KEY

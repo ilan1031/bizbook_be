@@ -44,7 +44,15 @@ function shutdown(signal) {
 process.on("SIGTERM", function () { shutdown("SIGTERM"); });
 process.on("SIGINT", function () { shutdown("SIGINT"); });
 // A bug that escapes every handler is logged, not silently swallowed or shown to anyone.
-process.on("unhandledRejection", function (reason) { console.error("Unhandled rejection:", reason); });
+process.on("unhandledRejection", function (reason) {
+  console.error("Unhandled rejection:", reason);
+  require("../helpers/alerts").notify("crash", "Unhandled rejection", reason);
+});
+process.on("uncaughtException", function (error) {
+  console.error("Uncaught exception:", error);
+  require("../helpers/alerts").notify("crash", "Uncaught exception", error);
+  setTimeout(function () { process.exit(1); }, 1000).unref();
+});
 /**
  * Normalize a port into a number, string, or false.
  */

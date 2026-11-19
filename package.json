@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node ./bin/www",
     "dev": "nodemon ./bin/www",
-    "test": "node --test --test-force-exit --test-concurrency=1 \"tests/**/*.test.js\""
+    "test": "node --test --test-force-exit --test-concurrency=1 --test-timeout=300000 \"tests/**/*.test.js\""
   },
   "keywords": [],
   "author": "",

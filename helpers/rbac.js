@@ -153,7 +153,7 @@ const CATALOG = PAGES.filter((p) => !p.planned);
 // Frontend routes every logged-in, active user may open regardless of page
 // permissions (own company setup), and helper routes that belong to whatever
 // page a user is working in (allowed once they have any page at all).
-const ALWAYS_ALLOWED_ROUTES = ["/organisation", "/organization-list", "/no-access", "/profile"];
+const ALWAYS_ALLOWED_ROUTES = ["/organisation", "/organization-list", "/no-access", "/profile", "/settings/privacy"];
 const SHARED_ROUTES = ["/common"];
 
 // Feature switches that apply on top of the page rules below: a request
@@ -182,6 +182,7 @@ const API_RULES = [
   { re: /^\/api\/v1\/team(\/|$)/, open: true },
 
   { re: /^\/api\/v1\/files\/link$/, shared: true },
+  { re: /^\/api\/v1\/privacy\/(requests|export)$/, shared: true },
   { re: /^\/api\/v1\/kpi\//, pages: ["home"] },
   // Stock: the settings are read by anyone with a page, changed with the items page;
   // the valuation report and adjustments have their own pages.

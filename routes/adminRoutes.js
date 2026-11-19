@@ -19,6 +19,9 @@ router.use("/admin", authMiddleware, requireSuperadmin);
 
 // Every account's data, for the superadmin only (never shown to the owners).
 const Accounts = require("../controllers/adminAccountsController");
+const privacy = require("../controllers/privacyController");
+router.get("/admin/privacy-requests", privacy.adminList.bind(privacy));
+router.patch("/admin/privacy-requests/:id", privacy.adminUpdate.bind(privacy));
 router.get("/admin/accounts", Accounts.list.bind(Accounts));
 router.get("/admin/accounts/:userId", Accounts.detail.bind(Accounts));
 router.get("/admin/access-log", Accounts.accessLog.bind(Accounts));

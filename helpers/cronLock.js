@@ -21,7 +21,12 @@ const once = (name, job) => async () => {
     if (error?.code === 11000) return undefined; // another server has this run
     throw error;
   }
-  return job();
+  try {
+    return await job();
+  } catch (error) {
+    require("./alerts").notify("job-failed", `Scheduled job "${name}" failed`, error);
+    throw error;
+  }
 };
 
 module.exports = { once };

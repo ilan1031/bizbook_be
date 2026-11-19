@@ -20,6 +20,7 @@ const rj = require("../controllers/recurringJournalController");
 const dr = require("../controllers/deferredRevenueController");
 const ec = require("../controllers/expenseClaimController");
 const fileLink = require("../controllers/fileLinkController");
+const privacy = require("../controllers/privacyController");
 const router = express.Router();
 
 // Page permissions (helpers/rbac.js): "customFields" (view, create, edit, delete, fill),
@@ -132,6 +133,9 @@ router.post("/deferred-revenue", authMiddleware, dr.create.bind(dr));
 router.post("/deferred-revenue/:id/run", authMiddleware, dr.run.bind(dr));
 router.post("/deferred-revenue/:id/cancel", authMiddleware, dr.cancel.bind(dr));
 router.get("/files/link", authMiddleware, fileLink.link);
+router.post("/privacy/requests", authMiddleware, privacy.create.bind(privacy));
+router.get("/privacy/requests", authMiddleware, privacy.mine.bind(privacy));
+router.get("/privacy/export", authMiddleware, privacy.export.bind(privacy));
 router.get("/expense-claims", authMiddleware, ec.list.bind(ec));
 router.post("/expense-claims", authMiddleware, ec.create.bind(ec));
 for (const act of ["approve", "reject", "pay", "cancel"]) router.post(`/expense-claims/:id/${act}`, authMiddleware, ec[act].bind(ec));

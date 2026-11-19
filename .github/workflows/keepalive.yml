@@ -1,0 +1,28 @@
+name: Keep the API awake and watch it
+
+# The free Render plan puts the API to sleep after about 15 idle minutes, and its
+# scheduled jobs (reminders, recurring entries) don't run while it sleeps. This calls
+# the health address every 10 minutes. Set the repository variable API_URL to the
+# API's address (for example https://bizbooks-api.onrender.com). A failed check makes
+# this run fail, and GitHub emails the repository's watchers.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check health
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "API_URL is not set; nothing to check."; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/health.json -w "%{http_code}" --max-time 60 "$API_URL/api-health" || true)
+            if [ "$code" = "200" ]; then cat /tmp/health.json; exit 0; fi
+            echo "Attempt $i: status $code"; sleep 20
+          done
+          echo "The API did not report healthy." ; exit 1

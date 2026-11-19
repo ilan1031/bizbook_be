@@ -45,6 +45,7 @@ const middleware = (req, res, next) => {
       res.type("json");
       return send(JSON.stringify({ status: false, success: false, message }));
     }
+    if (res.statusCode >= 500) require("../helpers/alerts").notify("server-error", `${req.method} ${String(req.originalUrl || "").split("?")[0]} answered ${res.statusCode}`);
     return send(body);
   };
   store.run(ctx, next);
