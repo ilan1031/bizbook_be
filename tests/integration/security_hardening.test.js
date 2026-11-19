@@ -16,6 +16,8 @@ process.env.EMAIL_USER = "";
 process.env.EMAIL_PASS = "";
 process.env.AUTH_RATE_LIMIT_MAX = "100000";
 process.env.LOGIN_LOCK_MAX = "3";
+// A developer's own .env must not switch real file storage on for these tests.
+for (const k of ["IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_URL_ENDPOINT"]) process.env[k] = "";
 
 const fs = require("fs");
 const path = require("path");
