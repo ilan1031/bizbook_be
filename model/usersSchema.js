@@ -107,6 +107,8 @@ const userSchema = new mongoose.Schema(
     team_accepted_at: { type: Date },
     // Set when the person is removed from a team: their sessions end (401).
     team_session_cutoff: { type: Date },
+    // App tour (Settings > App Tour): set on first dismiss, cleared on "see again".
+    tour_seen_at: { type: Date, default: null },
   },
   {
     timestamps: true,

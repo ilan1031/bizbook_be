@@ -52,7 +52,11 @@ const memberContext = async (req, membership) => {
   }
   // Many reads here are POSTs (e.g. /org/get-organisation): actionFor tells them apart.
   const writesOrg = /^\/api\/v1\/(org|organization)(\/|\?|$)/.test(path) && actionFor(req.method, path.split("?")[0]) !== "view";
-  if (writesOrg && !/^\/api\/v1\/org\/templates(\/|\?|$)/.test(path)) {
+  // PUT /organization/:id is field-gated by the controller against orgProfile's
+  // per-field permissions, and /org/templates has its own feature. Everything
+  // else under /org or /organization still belongs to the organisation admin alone.
+  const fieldGated = /^\/api\/v1\/organization\/[^/?]+(\?|$)/.test(path) && req.method === "PUT";
+  if (writesOrg && !/^\/api\/v1\/org\/templates(\/|\?|$)/.test(path) && !fieldGated) {
     return fail(403, "FORBIDDEN", "Only the organisation's admin can change the organisation's settings.");
   }
 

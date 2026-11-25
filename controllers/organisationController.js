@@ -330,6 +330,31 @@ class OrgController {
         return res.status(ST_CODES.BAD_REQUEST).send({ status: false, message: LOGO_ERROR });
       }
 
+      // Which org fields this user may change is the superadmin's call, field by
+      // field (see helpers/rbac.js ORG_FIELDS). The owner and the superadmin always may.
+      const rbac = require("../helpers/rbac");
+      const current = (await OrgCollection.findOne({ organization_id }).lean()) || {};
+      const sameValue = (a, b) => String(a ?? "") === String(b ?? "");
+      const changes = {};
+      for (const field of allowedFields) {
+        if (updateData[field] === undefined) continue;
+        if (!sameValue(updateData[field], current[field])) changes[field] = true;
+      }
+      // A team member runs as the organisation admin but with the role's
+      // permissions in res.user.permissions (an intersection of the role and the
+      // owner's permissions - see helpers/teamAccess.js). The organisation owner
+      // and the superadmin pass unchecked.
+      if (res.locals.member && res.user?.role !== "superadmin") {
+        const denied = [];
+        for (const f of rbac.ORG_FIELDS) {
+          const fields = Array.isArray(f.field) ? f.field : [f.field];
+          if (!fields.some((n) => changes[n])) continue;
+          if (!rbac.canDo(res.user, "orgProfile", f.key)) denied.push(f.label);
+        }
+        if (denied.length) {
+          return res.status(ST_CODES.FORBIDDEN).send({ status: false, message: `You can't change ${denied.join(", ")}. Ask your administrator to allow it.`, fields: denied });
+        }
+      }
       const cleanUpdateData = {};
       for (const field of allowedFields) {
         if (updateData[field] === undefined) continue;

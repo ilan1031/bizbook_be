@@ -18,10 +18,38 @@ const ALL_ACTIONS = WITH_CONVERT;
 const PROFILE_FIELDS = [
   { key: "edit_company_name", label: "Company name", field: "company_name" },
   { key: "edit_mobile", label: "Mobile number", field: "mobile" },
+  { key: "edit_email", label: "Email", field: "email" },
   { key: "edit_country", label: "Country", field: "country" },
   { key: "edit_state", label: "State", field: "state" },
   { key: "edit_photo", label: "Profile photo", field: "profile_image" },
   { key: "change_password", label: "Password", field: "password" },
+];
+
+// Organisation fields a user can be allowed to change (Settings > Organisation details).
+const ORG_FIELDS = [
+  { key: "edit_org_name", label: "Business name", field: "org_name" },
+  { key: "edit_org_logo", label: "Business logo", field: "logo" },
+  { key: "edit_contact_name", label: "Contact person", field: "contact_name" },
+  { key: "edit_industry", label: "Industry", field: ["industry_name", "industry_type"] },
+  { key: "edit_email", label: "Business email", field: "email" },
+  { key: "edit_phone", label: "Business phone", field: "phone" },
+  { key: "edit_website", label: "Website", field: "website" },
+  { key: "edit_pan", label: "PAN", field: "pan_no" },
+  { key: "edit_gstin", label: "GSTIN", field: "gst_in" },
+  { key: "edit_tagline", label: "Tagline", field: "tagline" },
+  { key: "edit_trade_name", label: "Trade name", field: "trade_name" },
+  { key: "edit_address", label: "Address (street, city, zip)", field: ["first_street", "second_street", "city", "zip"] },
+  { key: "edit_country", label: "Country", field: ["country", "country_code"] },
+  { key: "edit_state", label: "State", field: ["state", "state_code"] },
+  { key: "edit_org_type", label: "Business type", field: "org_type" },
+  { key: "edit_fiscal_year", label: "Fiscal year start", field: "fiscal_year_start_month" },
+  { key: "edit_language", label: "Language", field: "language_code" },
+  { key: "edit_timezone", label: "Time zone", field: ["time_zone", "time_zone_formatted"] },
+  { key: "edit_date_format", label: "Date format", field: "date_format" },
+  { key: "edit_currency", label: "Currency", field: ["currency_code", "currency_symbol"] },
+  { key: "edit_tax_basis", label: "Tax basis (cash / accrual)", field: "tax_basis" },
+  { key: "edit_theme", label: "Theme", field: "theme" },
+  { key: "edit_portal_name", label: "Customer portal name", field: "portal_name" },
 ];
 
 const PAGES = [
@@ -118,7 +146,17 @@ const PAGES = [
   { key: "templates", label: "Invoice & Quote Templates", group: "Features", routes: ["/settings/templates"], actions: ["view", "edit"] },
   // Organisation details (business name, GSTIN, address, contact, logo) and what the
   // "Apply to all documents" choice on a preview changes. Per-document changes need "templates".
-  { key: "orgProfile", label: "Organisation Details", group: "Features", routes: ["/settings/organisation"], actions: ["view", "edit"] },
+  // Organisation details: like the user profile, each field is its own switch so
+  // the superadmin may let someone read it but only edit the fields chosen.
+  {
+    key: "orgProfile",
+    label: "Organisation Details: fields they may change",
+    group: "Features",
+    routes: ["/settings/organisation"],
+    fieldLevel: true,
+    fields: ORG_FIELDS,
+    actions: ["view", ...ORG_FIELDS.map((f) => f.key)],
+  },
   // The signed-in user's own profile, field by field. Each action lets them change that one field.
   {
     key: "profile",
@@ -130,6 +168,10 @@ const PAGES = [
     fields: PROFILE_FIELDS,
     actions: PROFILE_FIELDS.map((f) => f.key),
   },
+  // A walk-through of the app that pops up the first time a user signs in, and
+  // can be re-opened from the Navbar. Each tour step is tied to a page or
+  // feature and is only shown to a user who has that page/feature.
+  { key: "appTour", label: "App Tour (walk-through)", group: "Features", routes: [], apiOnly: true, actions: ["view"] },
   { key: "quickCreate", label: "Quick Create (+) menu", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
   { key: "globalSearch", label: "Global Search", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
   { key: "notifications", label: "Notifications", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
@@ -161,7 +203,9 @@ const SHARED_ROUTES = ["/common"];
 const FEATURE_RULES = [
   { re: /^\/api\/v1\/user\/search$/, feature: "globalSearch", action: "view" },
   // Organisation details and logo; per-document details use "templates" (below).
-  { re: /^\/api\/v1\/organization\/[^/]+$/, methods: ["PUT"], feature: "orgProfile", action: "edit" },
+  // Organisation details edit: any of the field-level actions on orgProfile is enough.
+  // The controller then enforces the field-by-field rules for whichever fields actually change.
+  { re: /^\/api\/v1\/organization\/[^/]+$/, methods: ["PUT"], feature: "orgProfile", anyAction: ORG_FIELDS.map((f) => f.key) },
   { re: /^\/api\/v1\/user\/change-password$/, feature: "profile", action: "change_password" },
   { re: /^\/api\/v1\/user\/notifications$/, feature: "notifications", action: "view" },
   { re: /^\/api\/v1\/(sales|purchase|common)\/export$/, feature: "exportData", action: "view" },
@@ -183,6 +227,7 @@ const API_RULES = [
 
   { re: /^\/api\/v1\/files\/link$/, shared: true },
   { re: /^\/api\/v1\/privacy\/(requests|export)$/, shared: true },
+  { re: /^\/api\/v1\/app-tour(\/|$)/, shared: true },
   { re: /^\/api\/v1\/kpi\//, pages: ["home"] },
   // Stock: the settings are read by anyone with a page, changed with the items page;
   // the valuation report and adjustments have their own pages.
@@ -383,9 +428,12 @@ const checkApiAccess = (user, method, rawPath) => {
   if (user.role === "superadmin") return null;
   const path = cleanPath(rawPath);
   const gate = FEATURE_RULES.find((r) => r.re.test(path) && (!r.methods || r.methods.includes(method)));
-  if (gate && !hasAction(user, gate.feature, gate.action)) {
-    const label = PAGES.find((p) => p.key === gate.feature)?.label || gate.feature;
-    return `${label} isn't switched on for your account`;
+  if (gate) {
+    const ok = gate.anyAction ? gate.anyAction.some((a) => hasAction(user, gate.feature, a)) : hasAction(user, gate.feature, gate.action);
+    if (!ok) {
+      const label = PAGES.find((p) => p.key === gate.feature)?.label || gate.feature;
+      return `${label} isn't switched on for your account`;
+    }
   }
   const rule = API_RULES.find((r) => r.re.test(path) && (!r.methods || r.methods.includes(method)));
   if (!rule) return "This action isn't available to your account";
@@ -435,6 +483,7 @@ module.exports = {
   SHARED_ROUTES,
   actionFor,
   PROFILE_FIELDS,
+  ORG_FIELDS,
   canDo,
   classifyRequest,
   checkApiAccess,
