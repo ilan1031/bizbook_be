@@ -234,7 +234,7 @@ test("PLAT-4: a user without document pages can't send email", async () => {
 });
 
 test("PLAT-4: senders need their own organisation, valid recipients, and can't set From", async () => {
-  const u = await newUser("invoicer", { invoices: ["view", "create", "edit"] }, 14);
+  const u = await newUser("invoicer", { invoices: ["view", "create", "edit"], sendEmail: ["view"] }, 14);
   const o = await call("post", "/api/v1/org/create-organisation", {
     token: u.token, ip: u.ip, body: { organizationName: "Invoicer Org", country: "India", state: "Kerala" },
   });

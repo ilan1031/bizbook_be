@@ -358,6 +358,7 @@ app.use("/api/v1", require("./helpers/webhooks").middleware);
 app.use("/api/v1", userRoutes);
 app.use("/api/v1", orgRoutes);
 app.use("/api/v1", itemRoutes);
+app.use("/api/v1", require("./routes/unitRoutes"));
 app.use("/api/v1", contactRoutes);
 app.use("/api/v1", taxRoutes);
 app.use("/api/v1", contactPersonRoutes);

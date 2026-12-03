@@ -182,6 +182,7 @@ const buildLines = (kind, rawLines, accounts) => {
       item_id: String(raw.item_id || ""),
       name,
       description: String(raw.description || ""),
+      unit: String(raw.unit || "").slice(0, 30),
       quantity,
       rate,
       amount: fromPaise(amount),
@@ -315,7 +316,7 @@ const makeController = (kind) => {
           ItemCollection()
             .find(
               { organization_id, deleted_at: null, status: { $ne: "inactive" } },
-              { item_id: 1, name: 1, rate: 1, purchase_rate: 1, description: 1, gst_rate: 1, hsn_or_sac: 1, intra_state_tax_rate: 1 }
+              { item_id: 1, name: 1, unit: 1, rate: 1, purchase_rate: 1, description: 1, gst_rate: 1, hsn_or_sac: 1, intra_state_tax_rate: 1 }
             )
             .sort({ name: 1 })
             .lean(),
@@ -335,6 +336,7 @@ const makeController = (kind) => {
               name: i.name,
               rate: kind === KINDS.sales ? i.rate : i.purchase_rate ?? i.rate,
               description: i.description || "",
+              unit: i.unit || "",
               ...(kind === KINDS.sales ? { gst_rate: Number(i.gst_rate) || 0, hsn_or_sac: i.hsn_or_sac || "" } : {}),
             })),
             accounts: [...accounts.values()]

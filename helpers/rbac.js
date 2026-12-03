@@ -143,6 +143,10 @@ const PAGES = [
   // Lets the user invite customers to the customer portal; while it's off,
   // that user's customers can't use the portal either.
   { key: "customerPortal", label: "Customer Portal", group: "Features", routes: [], apiOnly: true, actions: ["view", "create"] },
+  // Emailing quotes, orders, invoices, bills and statements to customers and vendors.
+  { key: "sendEmail", label: "Send Email (documents to customers & vendors)", group: "Features", routes: [], apiOnly: true, actions: VIEW_ONLY },
+  // The account's own units of measure, offered on items and every line-item form.
+  { key: "units", label: "Units of Measure (add your own)", group: "Features", routes: [], apiOnly: true, actions: ["view", "create", "delete"] },
   { key: "templates", label: "Invoice & Quote Templates", group: "Features", routes: ["/settings/templates"], actions: ["view", "edit"] },
   // Organisation details (business name, GSTIN, address, contact, logo) and what the
   // "Apply to all documents" choice on a preview changes. Per-document changes need "templates".
@@ -211,6 +215,7 @@ const FEATURE_RULES = [
   { re: /^\/api\/v1\/(sales|purchase|common)\/export$/, feature: "exportData", action: "view" },
   { re: /^\/api\/v1\/org\/(templates|doc-overrides)(\/|$)/, methods: ["PUT", "POST", "PATCH", "DELETE"], feature: "templates", action: "edit" },
   { re: /^\/api\/v1\/team(\/|$)/, feature: "teamUsers", action: "view" },
+  { re: /^\/api\/v1\/(email\/(send|po-email\/send|po-email\/resend\/[^/]+)|statements\/customer\/[^/]+\/email)$/, feature: "sendEmail", action: "view" },
 ];
 
 // Backend API rules, checked in order; the first match wins.
@@ -229,6 +234,9 @@ const API_RULES = [
   { re: /^\/api\/v1\/privacy\/(requests|export)$/, shared: true },
   { re: /^\/api\/v1\/app-tour(\/|$)/, shared: true },
   { re: /^\/api\/v1\/kpi\//, pages: ["home"] },
+  // Units of measure: every form needs the list; adding or removing one needs the feature.
+  { re: /^\/api\/v1\/units$/, methods: ["GET"], shared: true },
+  { re: /^\/api\/v1\/units(\/|$)/, pages: ["units"] },
   // Stock: the settings are read by anyone with a page, changed with the items page;
   // the valuation report and adjustments have their own pages.
   { re: /^\/api\/v1\/inventory\/reorder(\/|$)/, pages: ["reorderPlanning"] },

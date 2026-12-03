@@ -170,6 +170,7 @@ test("the statements page permissions are separate for reading and emailing", ()
   assert.equal(rbac.checkApiAccess(only(["view"]), "GET", "/api/v1/statements/customer/CU-1"), null);
   assert.ok(rbac.checkApiAccess({ role: "user", permissions: { invoices: ["view"] } }, "GET", "/api/v1/statements/customer/CU-1"));
   assert.ok(rbac.checkApiAccess(only(["view"]), "POST", "/api/v1/statements/customer/CU-1/email"), "emailing needs create");
-  assert.equal(rbac.checkApiAccess(only(["view", "create"]), "POST", "/api/v1/statements/customer/CU-1/email"), null);
+  assert.ok(rbac.checkApiAccess(only(["view", "create"]), "POST", "/api/v1/statements/customer/CU-1/email"), "and the Send Email switch");
+  assert.equal(rbac.checkApiAccess({ role: "user", permissions: { statements: ["view", "create"], sendEmail: ["view"] } }, "POST", "/api/v1/statements/customer/CU-1/email"), null);
   assert.equal(rbac.checkApiAccess(only(["view"]), "GET", "/api/v1/statements/vendor/abc"), null);
 });
