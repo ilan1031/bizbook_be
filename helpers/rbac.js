@@ -140,6 +140,10 @@ const PAGES = [
   { key: "tally", label: "Classic view & toggle", group: "Features", routes: ["/tally"] },
   { key: "imports", label: "Import Data", group: "Features", routes: ["/import", "/import-files"], actions: ["view", "create"] },
   { key: "assistant", label: "AI Assistant", group: "Features", routes: ["/bot"], actions: VIEW_ONLY },
+  { key: "leads", label: "Leads", group: "CRM", routes: ["/crm/leads", "/crm"], actions: WITH_CONVERT },
+  { key: "deals", label: "Deals / Pipeline", group: "CRM", routes: ["/crm/deals"], actions: ACTIONS },
+  { key: "crmKnowledgeBase", label: "CRM Knowledge Base", group: "CRM", routes: ["/crm/knowledge-base"], actions: ACTIONS, planned: true },
+  { key: "crmAgent", label: "CRM AI Agent", group: "Features", routes: ["/crm/agent"], actions: VIEW_ONLY, planned: true },
   // Lets the user invite customers to the customer portal; while it's off,
   // that user's customers can't use the portal either.
   { key: "customerPortal", label: "Customer Portal", group: "Features", routes: [], apiOnly: true, actions: ["view", "create"] },
@@ -230,6 +234,17 @@ const API_RULES = [
   // Team management: the feature gate above decides who may use it.
   { re: /^\/api\/v1\/team(\/|$)/, open: true },
 
+  // CRM. Stages and the timeline are shared by leads and deals; the activity
+  // controller also checks the page that matches the record type.
+  { re: /^\/api\/v1\/crm\/leads\/[^/]+\/convert$/, pages: ["leads"], action: "convert" },
+  { re: /^\/api\/v1\/crm\/leads\/import(\/|$)/, pages: ["leads"], action: "create" },
+  { re: /^\/api\/v1\/crm\/leads(\/|$)/, pages: ["leads"] },
+  { re: /^\/api\/v1\/crm\/deals\/stage$/, pages: ["deals"], action: "edit" },
+  { re: /^\/api\/v1\/crm\/deals(\/|$)/, pages: ["deals"] },
+  { re: /^\/api\/v1\/crm\/pipeline-stages$/, methods: ["GET"], pages: ["deals", "leads"], action: "view" },
+  { re: /^\/api\/v1\/crm\/pipeline-stages$/, pages: ["deals"] },
+  { re: /^\/api\/v1\/crm\/activities\/complete$/, pages: ["leads", "deals"], action: "edit" },
+  { re: /^\/api\/v1\/crm\/(timeline|activities)$/, pages: ["leads", "deals"] },
   { re: /^\/api\/v1\/files\/link$/, shared: true },
   { re: /^\/api\/v1\/privacy\/(requests|export)$/, shared: true },
   { re: /^\/api\/v1\/app-tour(\/|$)/, shared: true },

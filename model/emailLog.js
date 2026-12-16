@@ -38,7 +38,7 @@ const EmailLogSchema = new Schema({
   },
   order_type: {
     type: String,
-    enum: ['salesorder', 'purchaseorder', 'invoice', 'other'],
+    enum: ['salesorder', 'purchaseorder', 'invoice', 'crm_lead', 'crm_deal', 'other'],
     default: 'other'
   },
   organization_id: {

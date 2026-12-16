@@ -100,10 +100,21 @@ require("./model/teamMemberSchema");
 require("./model/teamRoleSchema");
 require("./model/teamAuditSchema");
 
+// CRM
+require("./model/leadModel");
+require("./model/pipelineStageModel");
+require("./model/dealModel");
+require("./model/crmActivityModel");
+require("./model/crmMessageModel");
+require("./model/knowledgeBaseDocModel");
+require("./model/agentTaskModel");
+
 require("./cron/recurringInvoiceCron");
 require("./cron-job/cron");
 require("./cron/autoReminderCron");
 require("./cron/recurringJournalCron");
+require("./cron/crmLeadScoringCron");
+require("./cron/crmFollowupReminderCron");
 
 // Common Routes
 const itemRoutes = require("./routes/itemRoutes");
@@ -167,6 +178,12 @@ const businessRoutes = require("./routes/businessRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const teamRoutes = require("./routes/teamRoutes");
+
+// CRM Routes
+const leadRoutes = require("./routes/leadRoutes");
+const dealRoutes = require("./routes/dealRoutes");
+const pipelineStageRoutes = require("./routes/pipelineStageRoutes");
+const crmActivityRoutes = require("./routes/crmActivityRoutes");
 
 // const emailRoutes = require('./routes/emailRoutes');
 // const itemRoutes = require("./routes/itemRoutes");
@@ -421,6 +438,10 @@ app.use("/api/v1", creditDocumentRoutes);
 app.use("/api/v1", adminRoutes);
 app.use("/api/v1", inventoryRoutes);
 app.use("/api/v1", teamRoutes);
+app.use("/api/v1/crm", leadRoutes);
+app.use("/api/v1/crm", dealRoutes);
+app.use("/api/v1/crm", pipelineStageRoutes);
+app.use("/api/v1/crm", crmActivityRoutes);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
