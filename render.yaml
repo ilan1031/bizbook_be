@@ -17,6 +17,8 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: FREE_INVOICE_EMAIL_KEY
+        generateValue: true
       - key: FRONTEND_URL
         sync: false
       - key: PORTAL_URL

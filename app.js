@@ -368,6 +368,10 @@ app.use("/api", require("./middleware/noOperators"));
 // Assign routes COMMON BEO
 // Every field of every JSON body is checked against helpers/fieldRules.js (GSTIN, PAN, email, phone, names, ...).
 app.use("/api/v1", require("./middleware/fieldValidation"));
+// The free invoice generator: its own accounts, token and data (nothing to do with BizBooks users).
+// Mounted before the routers below so none of their sign-in checks sees these requests.
+require("./model/freeInvoiceModels");
+app.use("/api/v1/free-invoice", require("./routes/freeInvoiceRoutes"));
 // Every successful change is written to the organisation's audit trail (helpers/auditTrail.js).
 app.use("/api/v1", require("./helpers/auditTrail").middleware);
 // Changes are announced to the organisation's webhooks (helpers/webhooks.js).

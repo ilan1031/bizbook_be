@@ -16,6 +16,9 @@ address, the grievance contact (`NEXT_PUBLIC_SUPPORT_EMAIL`) and the governing c
 | Name/company, email, mobile, password hash | `users` | sign-in, contact | the person; superadmin | bcrypt cost 12, one-time sign-in code, lockout |
 | Customer/vendor/employee contact and bank details, PAN, GSTIN | business collections | bookkeeping, invoices, payroll | the owning organisation and its team within permissions | server-side masking for roles without "See full personal & bank details" and for API keys; per-organisation isolation tested on every route |
 | Attached documents | ImageKit (private files) | supporting records | owning organisation only | private storage, 10-minute signed links, owner check |
+| Free invoice account: email, password hash, terms acceptance time, last sign-in | `freeinvoiceaccounts` | the free invoice generator (`/free-invoice`), separate from BizBooks users | the person only (own token, role `free_invoice`) | bcrypt cost 12, lockout, rate limits, token refused by the main API |
+| Free invoice data (party details, GSTIN/PAN, bank details, logo, signature, lines) | `freeinvoices` | the person's own invoices | the person only; every query is limited to the token's account | server-side validation, HTML stripped, logo/signature as private data URLs, never logged |
+| Used-email registry: keyed hash (HMAC-SHA256) of the normalised email and a count of free invoices used | `freeinvoiceregistry` | stops erased accounts from getting the 3 free invoices again (abuse prevention) | nobody; no API returns it | no readable address stored; keyed with `FREE_INVOICE_EMAIL_KEY` |
 | Sign-in devices, IPs, times; audit trail | `users`, audit collections | security, accountability | the person; superadmin | superadmin access is logged |
 
 ## Processors
@@ -28,6 +31,13 @@ MongoDB Atlas (database), ImageKit (files), Brevo or Resend (email), Render (hos
   and recorded in the reply; records that tax or accounting law requires are kept for the statutory period, then deleted.
 - Consent: acceptance of the Terms and Privacy Policy is required at sign-up (`agreeToTerms`).
 - Grievance: reply within 7 days, resolve within 30 days; escalation to the Data Protection Board of India.
+
+## Free invoice generator (`/free-invoice`)
+- Free accounts need only an email, a password and acceptance of the Terms and Privacy Policy (recorded with a time). They have no organisation and cannot reach any BizBooks page or API (separate token role, refused by `middleware/userMiddleware.js`).
+- Limit: 3 free invoices per email address (counted when an invoice is first downloaded, enforced on the server). The count lives in the used-email registry.
+- **Retention:** account and invoices are kept while the account is in use and removed on request (the page tells people to write to the support address; the operator runs `node scripts/freeInvoiceErase.js <email>`, within 30 days) or after 12 months without sign-in (`node scripts/freeInvoiceErase.js --inactive-months 12 --apply`, run by the operator). The registry row is **kept** after removal, for abuse prevention only (legitimate use); it holds no readable email. Set `FREE_INVOICE_EMAIL_KEY` in production and never change it.
+- Access and portability: signed-in people can download their data (`GET /api/v1/free-invoice/me/export`). There is no self-service account deletion by design.
+- The browser keeps a draft in `localStorage` until the person signs in; the PDF is made in the browser.
 
 ## Breach response (operator procedure)
 1. An alert arrives (the error and failed-job channel, host or database alerts, or a user report).

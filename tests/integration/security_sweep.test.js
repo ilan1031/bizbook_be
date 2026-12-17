@@ -48,6 +48,7 @@ const PUBLIC = [
   /^\/api\/v1\/verifyEmail$/,
   /^\/api\/v1\/organization\/:organization_id$/,
   /^\/api\/v1\/webhooks\/razorpay$/,
+  /^\/api\/v1\/free-invoice\/(signup|login)$/, // the free invoice generator's own sign-up and sign-in
 ];
 
 const mountOf = (layer) => {
