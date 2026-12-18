@@ -44,7 +44,7 @@ MongoDB Atlas (database), ImageKit (files), Brevo or Resend (email), Render (hos
 - Off by default per account; the person allows each app for one organisation on a consent page, and can disconnect it at any time.
 - What an app reads (names, addresses, document lines, amounts) goes to the company that runs the assistant, under the person's own agreement with it. Masking applies as on the website.
 - Stored: app name, who allowed it, when, last use, and hashed tokens. Documents made this way are marked in the audit trail.
-- Open: the public privacy page does not mention this yet; wording needs the owner's approval.
+- The public privacy page describes this (section "Connecting AI assistants", approved by the owner, 18 December 2026).
 
 ## Breach response (operator procedure)
 1. An alert arrives (the error and failed-job channel, host or database alerts, or a user report).
