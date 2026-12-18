@@ -176,6 +176,9 @@ const PAGES = [
     fields: PROFILE_FIELDS,
     actions: PROFILE_FIELDS.map((f) => f.key),
   },
+  // Lets the user connect Claude, ChatGPT, Gemini and the like, which can then
+  // read and create draft documents as them. Separate from the in-app "AI Assistant".
+  { key: "aiConnect", label: "Connect AI apps (ChatGPT, Claude, Gemini)", group: "Features", routes: ["/settings/connected-apps"], actions: VIEW_ONLY },
   // A walk-through of the app that pops up the first time a user signs in, and
   // can be re-opened from the Navbar. Each tour step is tied to a page or
   // feature and is only shown to a user who has that page/feature.
@@ -203,7 +206,7 @@ const CATALOG = PAGES.filter((p) => !p.planned);
 // Frontend routes every logged-in, active user may open regardless of page
 // permissions (own company setup), and helper routes that belong to whatever
 // page a user is working in (allowed once they have any page at all).
-const ALWAYS_ALLOWED_ROUTES = ["/organisation", "/organization-list", "/no-access", "/profile", "/settings/privacy"];
+const ALWAYS_ALLOWED_ROUTES = ["/organisation", "/organization-list", "/no-access", "/profile", "/settings/privacy", "/connect-app"];
 const SHARED_ROUTES = ["/common"];
 
 // Feature switches that apply on top of the page rules below: a request
@@ -230,6 +233,9 @@ const FEATURE_RULES = [
 const API_RULES = [
   { re: /^\/api\/v1\/(user|client)\//, open: true },
   { re: /^\/api\/v1\/(verify-token|verifyEmail)$/, open: true },
+  // Connecting AI apps: the routes check the switch themselves, and anyone may
+  // see and end their own connections.
+  { re: /^\/api\/v1\/connect\//, open: true },
   { re: /^\/api\/v1\/(org|organization)(\/|$)/, open: true },
   // Team management: the feature gate above decides who may use it.
   { re: /^\/api\/v1\/team(\/|$)/, open: true },

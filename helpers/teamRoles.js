@@ -9,7 +9,7 @@ const { PAGES } = require("./rbac");
 
 const TEAM_SWITCH = "teamUsers";
 // Features no preset gives: they belong to the org admin's own account.
-const OWNER_ONLY_FEATURES = ["customerPortal", "imports", "assistant", TEAM_SWITCH];
+const OWNER_ONLY_FEATURES = ["customerPortal", "imports", "assistant", "aiConnect", TEAM_SWITCH];
 
 const GRID = PAGES.filter((p) => !p.planned && p.key !== TEAM_SWITCH);
 const GRID_BY_KEY = Object.fromEntries(GRID.map((p) => [p.key, p]));

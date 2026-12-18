@@ -30,6 +30,10 @@ The API listens on `PORT` (default 4000). `GET /api-health` reports server and d
 - **Imports** of customers, vendors and items (`POST /api/v1/import/customers|vendors|items?org_id=`, rows already mapped by the import screen). Names that already exist are skipped. Each needs create on that page.
 - **Customer portal.** It is part of the web app at `/portal` (sign-in at `/portal/<organisation id>/login`, invitation links at `/portal/create-password`). Invite emails use `FRONTEND_URL`, or `PORTAL_URL` if the portal is served from another host (also allowed by CORS). Its sign-in page reads the organisation name without a token.
 
+## AI assistants
+
+Claude, ChatGPT and Gemini can create draft invoices, quotes, orders and bills over MCP at `/mcp`, after the person signs in and allows it. Setup, how to connect and limits: [docs/ai-assistants.md](docs/ai-assistants.md).
+
 ## Tests
 
 ```bash

@@ -28,6 +28,8 @@ const maskDeep = (value, depth = 0) => {
   if (depth > MAX_DEPTH || value === null || typeof value !== "object") return value;
   if (value instanceof Date) return value;
   if (typeof value.toJSON === "function") value = value.toJSON();
+  // An id turns into a string here: keep it, don't take it apart letter by letter.
+  if (value === null || typeof value !== "object") return value;
   if (Array.isArray(value)) return value.map((v) => maskDeep(v, depth + 1));
   const out = {};
   for (const [k, v] of Object.entries(value)) {

@@ -263,6 +263,7 @@ class itemController {
         is_taxable: 1,
         sku: 1,
         hsn_or_sac: 1,
+        gst_rate: 1,
         tags: 1,
         createdAt: 1,
         updatedAt: 1,
@@ -318,6 +319,7 @@ class itemController {
               item.item_type.slice(1).toLowerCase()
             : "Goods",
         is_taxable: item.is_taxable || false,
+        gst_rate: item.gst_rate || 0,
         sku: item.sku || "",
         hsn_or_sac: item.hsn_or_sac || "",
         tags: item.tags || [],

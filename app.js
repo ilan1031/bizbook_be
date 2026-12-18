@@ -365,6 +365,11 @@ app.use(
 // Database operators and prototype keys in any input are refused.
 app.use("/api", require("./middleware/noOperators"));
 
+// AI assistants: OAuth sign-in and the MCP endpoint. Not under /api: they speak
+// their own protocols and check their own access (helpers/aiConnect.js).
+app.use(require("./routes/oauthRoutes"));
+app.use("/mcp", require("./routes/mcpRoutes"));
+
 // Assign routes COMMON BEO
 // Every field of every JSON body is checked against helpers/fieldRules.js (GSTIN, PAN, email, phone, names, ...).
 app.use("/api/v1", require("./middleware/fieldValidation"));
@@ -442,6 +447,7 @@ app.use("/api/v1", creditDocumentRoutes);
 app.use("/api/v1", adminRoutes);
 app.use("/api/v1", inventoryRoutes);
 app.use("/api/v1", teamRoutes);
+app.use("/api/v1", require("./routes/aiConnectRoutes"));
 app.use("/api/v1/crm", leadRoutes);
 app.use("/api/v1/crm", dealRoutes);
 app.use("/api/v1/crm", pipelineStageRoutes);

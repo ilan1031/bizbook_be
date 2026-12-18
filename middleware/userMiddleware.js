@@ -51,6 +51,11 @@ const authMiddleware = async (req, res, next) => {
   if (decoded.purpose || !decoded.userId || !["admin", "client"].includes(decoded.role)) {
     return res.status(401).json({ code: "SESSION_EXPIRED", message: "Invalid or expired token.", success: false });
   }
+  // A request an AI assistant makes for someone (helpers/aiTools.js) is only ever
+  // made inside this server: the same token sent from outside is nothing.
+  if (decoded.via && !isInternal(req)) {
+    return res.status(401).json({ code: "SESSION_EXPIRED", message: "Invalid or expired token.", success: false });
+  }
   try {
     // An API key is a read-only token for one organisation. It must still be
     // live (not revoked or expired), may only read, and can't be used to ask
@@ -199,7 +204,8 @@ const authMiddleware = async (req, res, next) => {
         // imports count their rows themselves (recordImportController).
         const billed = acting || user;
         // The backend's own follow-up calls are part of a request already counted.
-        const kind = req.method !== "GET" && !isInternal(req) && classifyRequest(req.method, req.originalUrl);
+        // What an AI assistant creates is new work, so it counts (but not the backend's follow-ups to it).
+        const kind = req.method !== "GET" && (!isInternal(req) || (decoded.via && req.headers["x-assistant-tool"])) && classifyRequest(req.method, req.originalUrl);
         if (kind && kind.action === "create" && !/^\/api\/v1\/import\/(customers|vendors|items|accounts)(\?|$)/.test(req.originalUrl)) {
           const over = await checkCreateLimit(billed);
           if (over) return res.status(429).json({ ...over, success: false });
@@ -284,7 +290,9 @@ const authMiddleware = async (req, res, next) => {
       res.locals.member = member;
       // Personal and bank details are masked (middleware/maskData.js) for an API key and
       // for a team member whose role doesn't include "sensitiveData".
-      res.locals.mask = Boolean(decoded.api_key) || Boolean(member && !(acting?.permissions?.sensitiveData || []).includes("view"));
+      // An AI assistant is another outside party, so it gets masked values too.
+      res.locals.mask = Boolean(decoded.api_key || decoded.via) || Boolean(member && !(acting?.permissions?.sensitiveData || []).includes("view"));
+      res.locals.via = decoded.via ? String(decoded.via).slice(0, 80) : "";
       res.locals.role = decoded.role;
       res.locals.is_superadmin = user.role === "superadmin";
       res.user = viewing ? viewing.owner : acting || user;

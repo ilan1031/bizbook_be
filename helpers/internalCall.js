@@ -17,6 +17,9 @@ const isLoopback = (ip) => ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(Str
 // True for a request that came from this process's own HTTP client.
 const isInternal = (req) => isLoopback(req.socket?.remoteAddress) && req.headers[HEADER] === SECRET;
 
+// The header that marks a request as one of this process's own.
+const internalHeaders = () => ({ [HEADER]: SECRET });
+
 // Adds the secret to every outgoing axios request aimed at this server.
 const installAxiosHeader = (axios) =>
   axios.interceptors.request.use((config) => {
@@ -32,4 +35,4 @@ const installAxiosHeader = (axios) =>
     return config;
   });
 
-module.exports = { HEADER, baseUrl, isInternal, installAxiosHeader };
+module.exports = { HEADER, baseUrl, isInternal, internalHeaders, installAxiosHeader };

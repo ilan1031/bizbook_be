@@ -28,6 +28,7 @@ const AuditEntry =
         status: { type: Number, default: 0 },
         ip: { type: String, default: "" },
         summary: { type: Object, default: {} },
+        via: { type: String }, // the AI app that made the change for the person
         prev_hash: { type: String, default: "" },
         hash: { type: String, required: true },
       },
@@ -54,7 +55,7 @@ const summarise = (body) => {
 };
 
 const stable = (e) =>
-  JSON.stringify([e.organization_id, e.seq, new Date(e.at).toISOString(), e.actor_id, e.owner_id, e.method, e.path, e.entity, e.action, e.status, e.summary, e.prev_hash]);
+  JSON.stringify([e.organization_id, e.seq, new Date(e.at).toISOString(), e.actor_id, e.owner_id, e.method, e.path, e.entity, e.action, e.status, e.summary, e.prev_hash, ...(e.via ? [e.via] : [])]);
 const hashOf = (e) => crypto.createHash("sha256").update(stable(e)).digest("hex");
 
 // Entries of one organisation are written one at a time, so the chain has no gaps.
@@ -92,7 +93,8 @@ const middleware = (req, res, next) => {
     const segs = pathOnly.replace(/^\/api\/v1\//, "").split("/").filter(Boolean);
     append(orgId, {
       actor_id: String(res.locals.actor_id || ""),
-      actor_name: String(res.locals.actor_name || "").slice(0, 120),
+      actor_name: `${String(res.locals.actor_name || "").slice(0, 120)}${res.locals.via ? ` (via ${res.locals.via})` : ""}`,
+      ...(res.locals.via ? { via: res.locals.via } : {}),
       owner_id: String(res.locals.user_id || ""),
       role: String(res.locals.role || ""),
       method: req.method,

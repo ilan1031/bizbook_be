@@ -56,6 +56,13 @@ const OPEN = new Set([
   "GET /api/v1/client/fetch/x",
   "POST /api/v1/verifyEmail",
   "GET /api/v1/verify-token",
+  // Connecting AI apps: each handler checks the Connect AI apps permission and
+  // only ever touches the signed-in person's (or their own team's) connections.
+  "GET /api/v1/connect/request/x",
+  "POST /api/v1/connect/request/x/approve",
+  "POST /api/v1/connect/request/x/deny",
+  "GET /api/v1/connect/apps",
+  "DELETE /api/v1/connect/apps/x",
 ]);
 
 test("every route is refused to a user with no permissions, apart from the person's own account routes", () => {
