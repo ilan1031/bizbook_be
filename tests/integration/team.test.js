@@ -246,7 +246,8 @@ test("members: a forbidden call is 403 and team management is refused", async ()
 
   const settings = await call("put", `/api/v1/organization/${org}`, { token: asha.token, ip: asha.ip, body: { city: "Madurai" } });
   assert.equal(settings.status, 403, settings.text);
-  assert.match(settings.body.message, /Only the organisation's admin can change/);
+  // Changing organisation details needs a per-field permission, which a plain member's role doesn't have.
+  assert.match(settings.body.message, /isn't switched on for your account|Only the organisation's admin can change/);
 
   // Another organisation's data is refused, even for a member of this one.
   const other = await call("get", `/api/v1/invoices?organization_id=${org + 999}`, { token: asha.token, ip: asha.ip });

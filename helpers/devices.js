@@ -30,4 +30,28 @@ const newDevice = (req) => ({
   user_agent: String(req.headers["user-agent"] || "").slice(0, 200),
 });
 
-module.exports = { deviceIdOf, findDevice, newDevice };
+// A device not used for this long no longer counts towards the limit. A sign-in
+// lasts 10 days, so a device still in use has always signed in more recently.
+const STALE_DAYS = 30;
+const activeEntries = (list, now = Date.now()) =>
+  (list || []).filter((e) => {
+    const t = new Date(e.last_login_at || e.added_at || 0).getTime();
+    return !t || now - t < STALE_DAYS * 86400000;
+  });
+
+// A browser that has lost its id (site data cleared, a private window) is, when
+// the account is at its limit, the same device as the one entry saved from the
+// same address and the same browser. Exactly one such entry: with two (identical
+// computers in one office) nothing is guessed. The entry takes the new id.
+const reclaim = (user, req) => {
+  const id = deviceIdOf(req);
+  const ua = String(req.headers?.["user-agent"] || "").slice(0, 200);
+  if (!id || !ua) return undefined;
+  const ip = getClientIp(req);
+  const same = (user.allowed_ips || []).filter((e) => e.ip === ip && e.user_agent === ua);
+  if (same.length !== 1) return undefined;
+  same[0].device_id = id;
+  return same[0];
+};
+
+module.exports = { deviceIdOf, findDevice, newDevice, activeEntries, reclaim, STALE_DAYS };

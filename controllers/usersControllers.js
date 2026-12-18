@@ -11,7 +11,7 @@ const jwt = require("jsonwebtoken");
 const loginGuard = require("../helpers/loginGuard");
 const crypto = require("crypto");
 const { getClientIp, CATALOG } = require("../helpers/rbac");
-const { deviceIdOf, findDevice, newDevice } = require("../helpers/devices");
+const { deviceIdOf, findDevice, newDevice, activeEntries, reclaim } = require("../helpers/devices");
 const { readInvite } = require("../helpers/portalInvite");
 const { canSendCodes, sendLoginCode, sendSignupAlert } = require("../helpers/accountEmails");
 const { sendInviteAccepted } = require("../helpers/portalEmails");
@@ -386,7 +386,10 @@ class usersController {
 
       const ip = getClientIp(req);
       const isSuperadmin = user.role === "superadmin";
-      const known = isSuperadmin || Boolean(findDevice(user, req));
+      // Devices unused for a month stop counting; one that only lost its browser id is still the same device.
+      if (!isSuperadmin) user.allowed_ips = activeEntries(user.allowed_ips);
+      let known = isSuperadmin || Boolean(findDevice(user, req));
+      if (!known && (user.allowed_ips || []).length >= (user.ip_limit ?? 2)) known = Boolean(reclaim(user, req));
       if (!known && (user.allowed_ips || []).length >= (user.ip_limit ?? 2)) {
         await UsersCollection.updateOne(
           { _id: user._id },
@@ -472,9 +475,12 @@ class usersController {
       }
 
       // Re-check the limit: another device may have been added meanwhile.
+      if (!isSuperadmin) user.allowed_ips = activeEntries(user.allowed_ips);
       if (!isSuperadmin && !findDevice(user, req)) {
         const limit = user.ip_limit ?? 2;
-        if ((user.allowed_ips || []).length >= limit) {
+        const full = (user.allowed_ips || []).length >= limit;
+        // At the limit, the same device with a new browser id keeps its entry (which now carries that id).
+        if (full && !reclaim(user, req)) {
           await UsersCollection.updateOne(
             { _id: user._id },
             { $set: { last_blocked_ip: { ip, at: new Date(), user_agent: String(req.headers["user-agent"] || "").slice(0, 200) } } }
@@ -485,7 +491,7 @@ class usersController {
             message: `You've hit the device limit: this account can sign in from ${limit} device${limit === 1 ? "" : "s"}/network${limit === 1 ? "" : "s"}, and this one (${ip}) isn't one of them. Ask your administrator to remove an old one.`,
           });
         }
-        user.allowed_ips.push(newDevice(req));
+        if (!full) user.allowed_ips.push(newDevice(req));
       }
       return completeLogin(req, res, user);
     } catch (error) {
