@@ -32,6 +32,8 @@ class AdminController {
       // A sign-in code that couldn't be emailed waits here for the superadmin
       // to pass it on (5 minutes, works once). Nothing else of login_otp leaves.
       for (const u of users) {
+        // So the permission screen shows the fields an older "edit" grant covers, and saving keeps them.
+        u.permissions = require("../helpers/rbac").expandLegacy(u.permissions);
         const otp = u.login_otp;
         delete u.login_otp;
         if (otp?.sealed && new Date(otp.expires_at) > new Date() && (otp.attempts || 0) < OTP_MAX_ATTEMPTS) {

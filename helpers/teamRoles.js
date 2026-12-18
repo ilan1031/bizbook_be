@@ -75,6 +75,7 @@ const presetRole = (key) => {
 const normalize = (input) => {
   const out = {};
   if (!input || typeof input !== "object") return out;
+  input = require("./rbac").expandLegacy(input);
   for (const page of GRID) {
     const wanted = Array.isArray(input[page.key]) ? input[page.key] : [];
     let allowed = page.actions.filter((a) => wanted.includes(a));

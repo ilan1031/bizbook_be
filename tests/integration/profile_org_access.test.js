@@ -72,7 +72,10 @@ test.after(async () => {
 
 test("the catalog offers organisation details and the profile fields", () => {
   const orgPage = rbac.CATALOG.find((p) => p.key === "orgProfile");
-  assert.deepEqual(orgPage.actions, ["view", "edit"]);
+  // One permission per field; the old single "edit" still means all of them.
+  assert.equal(orgPage.fieldLevel, true);
+  assert.ok(orgPage.actions.includes("view") && orgPage.actions.includes("edit_website") && orgPage.actions.includes("edit_gstin"));
+  assert.deepEqual(rbac.sanitizePermissions({ orgProfile: ["view", "edit"] }).orgProfile, orgPage.actions);
   const profile = rbac.CATALOG.find((p) => p.key === "profile");
   assert.equal(profile.fieldLevel, true);
   assert.deepEqual(profile.fields.map((f) => f.key), ["edit_company_name", "edit_mobile", "edit_country", "edit_state", "edit_photo", "change_password"]);

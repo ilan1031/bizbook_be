@@ -18,7 +18,6 @@ const ALL_ACTIONS = WITH_CONVERT;
 const PROFILE_FIELDS = [
   { key: "edit_company_name", label: "Company name", field: "company_name" },
   { key: "edit_mobile", label: "Mobile number", field: "mobile" },
-  { key: "edit_email", label: "Email", field: "email" },
   { key: "edit_country", label: "Country", field: "country" },
   { key: "edit_state", label: "State", field: "state" },
   { key: "edit_photo", label: "Profile photo", field: "profile_image" },
@@ -435,7 +434,14 @@ const actionFor = (method, path) => {
 // Whether a user may do an action on a page (superadmin may do everything).
 const canDo = (user, page, action) => Boolean(user && (user.role === "superadmin" || hasAction(user, page, action)));
 
-const userPerms = (user) => (user && user.permissions) || {};
+// Organisation details used to have one "edit" permission. Whoever was given it
+// may still change every field.
+const expandLegacy = (permissions) => {
+  const org = permissions?.orgProfile;
+  if (!Array.isArray(org) || !org.includes("edit")) return permissions || {};
+  return { ...permissions, orgProfile: ["view", ...ORG_FIELDS.map((f) => f.key)] };
+};
+const userPerms = (user) => expandLegacy(user && user.permissions);
 const hasAction = (user, page, action) =>
   Array.isArray(userPerms(user)[page]) && userPerms(user)[page].includes(action);
 const hasAnyPage = (user) =>
@@ -482,6 +488,7 @@ const checkApiAccess = (user, method, rawPath) => {
 const sanitizePermissions = (input) => {
   const out = {};
   if (!input || typeof input !== "object") return out;
+  input = expandLegacy(input);
   for (const page of PAGES) {
     const actions = Array.isArray(input[page.key]) ? input[page.key] : [];
     let allowed = page.actions.filter((a) => actions.includes(a));
@@ -517,6 +524,7 @@ module.exports = {
   classifyRequest,
   checkApiAccess,
   sanitizePermissions,
+  expandLegacy,
   getClientIp,
   normalizeIp,
 };

@@ -523,7 +523,7 @@ class usersController {
           role: user.role || "user",
           is_superadmin: user.role === "superadmin",
           account_status: user.status,
-          permissions: access.permissions || {},
+          permissions: require("../helpers/rbac").expandLegacy(access.permissions),
           ip_limit: user.ip_limit ?? 2,
           ip_count: (user.allowed_ips || []).length,
           limits: access.limits || {},
