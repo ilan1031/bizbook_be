@@ -9,7 +9,6 @@ const MAX_EXTRA = 5;
 const MAX_LOGO_BYTES = 150 * 1024;
 const MAX_SIGNATURE_BYTES = 100 * 1024;
 const MAX_BODY_BYTES = 600 * 1024;
-const MAX_EDITS_AFTER_COUNT = 10;
 const TEMPLATES = ["classic", "modern", "minimal"];
 const GST_MODES = ["auto", "intra", "inter", "none"];
 
@@ -216,6 +215,6 @@ const totals = (d) => {
 };
 
 module.exports = {
-  FREE_LIMIT, MAX_LINES, MAX_BODY_BYTES, MAX_EDITS_AFTER_COUNT, TEMPLATES, GST_MODES,
+  FREE_LIMIT, MAX_LINES, MAX_BODY_BYTES, TEMPLATES, GST_MODES,
   normalizeEmail, emailKey, Invalid, cleanInvoice, missingForDownload, totals,
 };

@@ -176,11 +176,9 @@ test("saving does not count; the first download counts; downloading again is fre
   assert.equal(d1.body.me.remaining, 2);
   const d2 = await send("POST", `${BASE}/invoices/${id}/download`, { token: alice });
   assert.equal(d2.body.me.used, 1, "same invoice again costs nothing");
-  // Editing an invoice that counted is free; the count stays at 1.
-  const e = await send("PUT", `${BASE}/invoices/${id}`, { token: alice, body: { data: invoice({ notes: "Edited" }) } });
-  assert.equal(e.status, 200, e.text);
-  assert.equal(e.body.me.used, 1);
-  await send("POST", `${BASE}/invoices/${id}/download`, { token: alice });
+  // Free accounts can only create: a saved invoice can be neither edited nor deleted.
+  assert.equal((await send("PUT", `${BASE}/invoices/${id}`, { token: alice, body: { data: invoice({ notes: "Edited" }) } })).status, 404);
+  assert.equal((await send("DELETE", `${BASE}/invoices/${id}`, { token: alice })).status, 404);
   assert.equal((await send("GET", `${BASE}/me`, { token: alice })).body.me.used, 1);
   // The count survives signing in again.
   const again = await send("POST", `${BASE}/login`, { body: { email: aliceEmail, password: PASS } });
@@ -201,12 +199,9 @@ test("the limit of 3 holds: a 4th invoice cannot be saved or downloaded", async 
   const fourth = await save(alice, invoice({ invoiceNumber: "INV-4" }));
   assert.equal(fourth.status, 403);
   assert.equal(fourth.body.code, "LIMIT_REACHED");
-  // Deleting a counted invoice gives nothing back.
   const list = await send("GET", `${BASE}/invoices`, { token: alice });
   assert.equal(list.body.invoices.length, 3);
-  await send("DELETE", `${BASE}/invoices/${list.body.invoices[0].id}`, { token: alice });
   assert.equal((await send("GET", `${BASE}/me`, { token: alice })).body.me.used, 3);
-  assert.equal((await save(alice, invoice({ invoiceNumber: "INV-5" }))).status, 403);
 });
 
 test("drafts cannot pile up beyond the free invoices left", async () => {
@@ -215,26 +210,11 @@ test("drafts cannot pile up beyond the free invoices left", async () => {
   assert.equal((await save(t, invoice({ invoiceNumber: "D-3" }))).status, 403);
 });
 
-test("an invoice that counted can only be edited a fixed number of times", async () => {
-  const t = (await signup("editor@example.com")).body.token;
-  const id = (await save(t, invoice())).body.invoice.id;
-  await send("POST", `${BASE}/invoices/${id}/download`, { token: t });
-  let last;
-  for (let i = 0; i < 11; i++) last = await send("PUT", `${BASE}/invoices/${id}`, { token: t, body: { data: invoice({ notes: `v${i}` }) } });
-  assert.equal(last.status, 403);
-  assert.equal(last.body.code, "EDIT_LIMIT");
-  // Saving a draft (not yet counted) is not limited.
-  const d = (await save(t, invoice({ invoiceNumber: "E-2" }))).body.invoice.id;
-  for (let i = 0; i < 12; i++) assert.equal((await send("PUT", `${BASE}/invoices/${d}`, { token: t, body: { data: invoice({ notes: `d${i}` }) } })).status, 200);
-});
-
-test("one free account can never read, change, count or delete another's invoices", async () => {
+test("one free account can never read or count another's invoices", async () => {
   bob = (await signup("bob.free@example.com")).body.token;
   const mine = (await save(bob, invoice({ invoiceNumber: "BOB-1", seller: { name: "Bob Only Co" } }))).body.invoice.id;
   assert.equal((await send("GET", `${BASE}/invoices/${mine}`, { token: alice })).status, 404);
-  assert.equal((await send("PUT", `${BASE}/invoices/${mine}`, { token: alice, body: { data: invoice() } })).status, 404);
   assert.equal((await send("POST", `${BASE}/invoices/${mine}/download`, { token: alice })).status, 404);
-  assert.equal((await send("DELETE", `${BASE}/invoices/${mine}`, { token: alice })).status, 404);
   assert.ok(!(await send("GET", `${BASE}/invoices`, { token: alice })).text.includes("Bob Only Co"));
   assert.ok(!(await send("GET", `${BASE}/me/export`, { token: alice })).text.includes("Bob Only Co"));
   assert.equal((await send("GET", `${BASE}/invoices/${mine}`, { token: bob })).status, 200);

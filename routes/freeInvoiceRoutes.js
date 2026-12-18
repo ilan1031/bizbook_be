@@ -226,28 +226,7 @@ router.post("/invoices", requireFree, async (req, res) => {
   }
 });
 
-// Editing a saved invoice. An invoice that already counted stays editable (and downloadable) at no
-// cost, up to a fixed number of saves so one invoice can't be turned into endless different ones.
-router.put("/invoices/:id", requireFree, async (req, res) => {
-  try {
-    if (!idOk(req.params.id)) return no(res, 404, "Invoice not found.");
-    const parsed = parse(req, res);
-    if (!parsed) return;
-    const inv = await FreeInvoice.findOne({ _id: req.params.id, account: req.free._id }).select("counted edits_after_count").lean();
-    if (!inv) return no(res, 404, "Invoice not found.");
-    const filter = { _id: req.params.id, account: req.free._id };
-    const update = { $set: parsed };
-    if (inv.counted) {
-      filter.edits_after_count = { $lt: fi.MAX_EDITS_AFTER_COUNT };
-      update.$inc = { edits_after_count: 1 };
-    }
-    const saved = await FreeInvoice.findOneAndUpdate(filter, update, { new: true }).lean();
-    if (!saved) return no(res, 403, "This invoice has been edited the most times a free invoice allows. Start a new invoice, or sign up for BizBooks.", { code: "EDIT_LIMIT" });
-    return ok(res, { invoice: summary(saved), me: await usage(req.free) });
-  } catch (e) {
-    return no(res, 500, GENERIC);
-  }
-});
+// There is deliberately no route to edit or delete a saved invoice: free accounts can only create.
 
 // Called just before the browser makes the PDF. The first download of an invoice uses one free
 // invoice; every later download of the same invoice is free. The count is checked here, on the
@@ -270,18 +249,6 @@ router.post("/invoices/:id/download", requireFree, async (req, res) => {
         }
       }
     }
-    return ok(res, { me: await usage(req.free) });
-  } catch (e) {
-    return no(res, 500, GENERIC);
-  }
-});
-
-// Removing a saved invoice never gives its free invoice back.
-router.delete("/invoices/:id", requireFree, async (req, res) => {
-  try {
-    if (!idOk(req.params.id)) return no(res, 404, "Invoice not found.");
-    const gone = await FreeInvoice.deleteOne({ _id: req.params.id, account: req.free._id });
-    if (!gone.deletedCount) return no(res, 404, "Invoice not found.");
     return ok(res, { me: await usage(req.free) });
   } catch (e) {
     return no(res, 500, GENERIC);

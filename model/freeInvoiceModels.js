@@ -36,7 +36,6 @@ const invoiceSchema = new mongoose.Schema(
     total_paise: { type: Number, default: 0 },
     counted: { type: Boolean, default: false },
     counted_at: { type: Date, default: null },
-    edits_after_count: { type: Number, default: 0 },
   },
   { timestamps: { createdAt: "created_at", updatedAt: "updated_at" }, versionKey: false }
 );
